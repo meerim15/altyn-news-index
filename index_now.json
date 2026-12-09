@@ -1,82 +1,82 @@
 {
-  "ts": "2026-12-09T21:00:00+00:00",
-  "index": 0.38,
-  "news": -0.33,
-  "indicators": 1.44,
+  "ts": "2026-12-09T22:00:00+00:00",
+  "index": 0.21,
+  "news": -0.32,
+  "indicators": 1.02,
   "indicator_parts": {
-    "gold_usd": 2.2568729579619493,
+    "gold_usd": 1.599302840964503,
     "weather": -0.0
   },
   "top_events": [
     {
       "title": "Отключения света в Бишкеке и Кыргызстане — график на сегодня - Economist.kg",
       "impact": -3,
-      "contribution": -1.034,
-      "geo": "kg",
-      "age_h": 14
-    },
-    {
-      "title": "Жапаров попросил граждан Кыргызстана потерпеть отключения электроэнергии еще два года - Repost.uz",
-      "impact": -4,
-      "contribution": -1.03,
-      "geo": "kg",
-      "age_h": 12
-    },
-    {
-      "title": "График отключения электроэнергии в Чуйской и Иссык-Кульской области на 9 декабря - Tazabek.KG",
-      "impact": -3,
-      "contribution": -0.945,
-      "geo": "kg",
-      "age_h": 19
-    },
-    {
-      "title": "ФРС повысила ставку вопреки требованиям Трампа — биткоин и золото подешевели - BeInCrypto",
-      "impact": -3,
-      "contribution": -0.742,
-      "geo": "world",
-      "age_h": 2
-    },
-    {
-      "title": "How to invest in gold after 30% drop in 2026? Simon Popple explains on 'Zero Sum' - Invezz",
-      "impact": -3,
-      "contribution": -0.71,
-      "geo": "world",
-      "age_h": 7
-    },
-    {
-      "title": "В Казахстане заблокировали свыше 118 млн кибератак - CentralAsia.media",
-      "impact": -2,
-      "contribution": -0.514,
-      "geo": "region",
-      "age_h": 1
-    },
-    {
-      "title": "Fed Dashes Hopes Of Gold Rally After Signaling More Interest Rate Hikes - Forbes",
-      "impact": 2,
-      "contribution": 0.5,
-      "geo": "world",
-      "age_h": 1
-    },
-    {
-      "title": "Последние землетрясения в Кыргызстане за последние 24 часа, Wednesday, 9 December 2026 - Volcano Discovery",
-      "impact": -4,
-      "contribution": -0.496,
+      "contribution": -1.004,
       "geo": "kg",
       "age_h": 15
     },
     {
+      "title": "Жапаров попросил граждан Кыргызстана потерпеть отключения электроэнергии еще два года - Repost.uz",
+      "impact": -4,
+      "contribution": -1.001,
+      "geo": "kg",
+      "age_h": 13
+    },
+    {
+      "title": "График отключения электроэнергии в Чуйской и Иссык-Кульской области на 9 декабря - Tazabek.KG",
+      "impact": -3,
+      "contribution": -0.919,
+      "geo": "kg",
+      "age_h": 20
+    },
+    {
+      "title": "ФРС повысила ставку вопреки требованиям Трампа — биткоин и золото подешевели - BeInCrypto",
+      "impact": -3,
+      "contribution": -0.735,
+      "geo": "world",
+      "age_h": 3
+    },
+    {
+      "title": "How to invest in gold after 30% drop in 2026? Simon Popple explains on 'Zero Sum' - Invezz",
+      "impact": -3,
+      "contribution": -0.703,
+      "geo": "world",
+      "age_h": 8
+    },
+    {
+      "title": "Gold, silver at three-week highs ahead of US Fed interest rate decision - The Financial Express",
+      "impact": 3,
+      "contribution": 0.525,
+      "geo": "world",
+      "age_h": 38
+    },
+    {
+      "title": "В Казахстане заблокировали свыше 118 млн кибератак - CentralAsia.media",
+      "impact": -2,
+      "contribution": -0.499,
+      "geo": "region",
+      "age_h": 2
+    },
+    {
+      "title": "Fed Dashes Hopes Of Gold Rally After Signaling More Interest Rate Hikes - Forbes",
+      "impact": 2,
+      "contribution": 0.495,
+      "geo": "world",
+      "age_h": 2
+    },
+    {
       "title": "Fed Could Trigger Gold Price Rally Even If Interest Rates Rise, Analysts Say - Forbes",
       "impact": 2,
-      "contribution": 0.479,
+      "contribution": 0.474,
       "geo": "world",
-      "age_h": 5
+      "age_h": 6
     },
     {
       "title": "Why Gold Could Rally Even If Fed Hikes Interest Rates - Yahoo! Finance Canada",
       "impact": 2,
-      "contribution": 0.479,
+      "contribution": 0.474,
       "geo": "world",
-      "age_h": 5
+      "age_h": 6
     }
   ]
 }
