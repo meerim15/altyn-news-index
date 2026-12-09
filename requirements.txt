@@ -1,0 +1,5 @@
+feedparser
+requests
+pandas
+transformers
+sentence-transformers
