@@ -25,8 +25,6 @@ from urllib.parse import quote
 import feedparser
 import requests
 
-# ---------- НАСТРОЙКИ ----------
-
 HERE = os.path.dirname(os.path.abspath(__file__))
 CSV_FILE = os.path.join(HERE, "news.csv")
 INTERVAL_MINUTES = 15          # как часто проверять ленты в режиме без --once
