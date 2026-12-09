@@ -74,6 +74,7 @@ TRAPS = {
     "gold": ["medal", "golden globe", "goldman"],
     "дорог": ["дорогой", "дорогие", "дорогая", "дорого "],
     "закон": ["законн", "закономер"],
+    "лиценз": ["лаборатор", "аптек", "медицинск", "водительск", "такси", "клиник", "школ", "перевозчик", "банк "],
 }
 
 # Географические/корпоративные усилители: новость ближе к компании -> сильнее.
@@ -156,7 +157,7 @@ SIGN_RULES = [
     (r"gold.{0,30}(fall|falls|drop|slump|decline)", -3),
     (r"курс\w* доллар\w*.{0,20}(вырос|укрепил)", +1),
     (r"(закрыт|перекрыт)\w*.{0,30}перевал|перевал.{0,30}(закрыт|перекрыт)", -3),
-    (r"отключени\w* (электро|света)|веерн\w* отключ", -3),
+    (r"отключени\w* (электр|света)|веерн\w* отключ", -3),
     (r"(не хватает|нехватк|дефицит)\w*.{0,25}(электр|энерг)", -2),
     (r"землетрясени", -3),
     (r"(сель |селев|оползн|лавин|паводк|наводнени)", -3),
@@ -166,13 +167,53 @@ SIGN_RULES = [
     (r"(дизел|топлив|гсм).{0,30}(подорож|вырос)", -2),
     (r"(кибератак|хакер)", -2),
     (r"(санкци|sanction)", -2),
-    (r"(отзыв|приостанов)\w*.{0,30}лиценз", -4),
     (r"(инвестиц|новая технология|соглашени|меморандум)", +1),
     (r"(маловод|засух)", -2),
     (r"(сильн\w* мороз|аномальн\w* холод)", -2),
     (r"(rate cut|cuts rates|lower rates)", +1),
     (r"(rate hike|raises rates|higher rates)", -1),
     (r"(oil|brent).{0,30}(rise|rises|surge|jump)", -1),
+    # --- новое: перевалы и дороги ---
+    (r"(перевал|тоо-ашуу|отмок).{0,60}(открыт|возобнов|восстановл)|(открыт|возобнов|восстановл)\w*.{0,30}(перевал|движени)|дорог\w* открыт", +1),
+    (r"(снег|гололед|гололёд|туман|метел|непогод|ухудшил\w* погод).{0,60}(перевал|тоо-ашуу|отмок)|(перевал|тоо-ашуу|отмок).{0,60}(снег|гололед|гололёд|туман|метел)", -1),
+    (r"огранич\w*.{0,30}(движени|проезд|перевал)", -2),
+    (r"(масштабн|массов)\w*.{0,20}отключени", -1),
+    # --- новое: жизнь компании и региона ---
+    (r"(субботник|стипенд|благотворител|экомониторинг|помощь жител)", +1),
+]
+
+# Правила, которые работают только если новость про добычу / рудник / компанию.
+# Так «пожар» или «погиб» в обычной городской новости не считаются событием для компании.
+CONTEXT_RULES = [
+    (r"(останов|приостанов)\w*.{0,50}(рудник|добыч|работ|месторожден|джеруй|производств)|(рудник|месторожден|джеруй).{0,50}(останов|приостанов)", -4),
+    (r"(погиб|гибел|несчастн\w+ случа|обрушен|пожар)", -4),
+    (r"нападени", -3),
+    (r"(отзыв|приостанов|аннулир)\w*.{0,30}лиценз", -4),
+    (r"(получил\w*|выдан\w*|продлил\w*).{0,20}лиценз", +2),
+    (r"(сократ|снизил|снижени|упал|падени|уменьшил)\w*.{0,40}(производств|добыч)", -4),
+    (r"(?<!на )(увеличил\w*|нарастил\w*|рост)\w*.{0,20}добыч", +2),
+]
+
+COMPANY_TERMS = ["альянс алтын", "alliance altyn", "джеруй", "jerooy", "jeroy"]
+MINING_CTX = ["рудник", "месторожден", "шахт", "карьер", "горняк", "горнодоб", "золотодоб", "добыч", "недр", "недропольз"]
+# Происшествия: считаются только в контексте добычи (см. mining_ctx в score_news)
+INCIDENT = {"погиб": 3, "гибел": 3, "пожар": 3, "обрушени": 3, "остановлен": 3, "приостановлен": 3,
+            "несчастн": 3, "авари": 3, "нападени": 3}
+INCIDENT_CAT = {"нападени": "social"}      # остальные → technological
+
+GEO_LEVELS = [
+    ("talas", ["талас", "джеруй", "jerooy", "тоо-ашуу", "отмок", "суусамыр", "альянс алтын", "alliance altyn"]),
+    ("kg", ["кыргыз", "бишкек", "kyrgyz", "жогорку", "нацбанк", "нбкр", "кабмин", "иссык", "чуй"]),
+    ("region", ["казахст", "узбекист", "таджикист", "китай", "росси", "еаэс", "central asia", "kazakh", "uzbek", "china"]),
+]
+
+PUBLISHER_TRUST = [
+    ("мчс", 1.0), ("министерство", 1.0), ("нбкр", 1.0), ("нацбанк", 1.0), ("egov", 1.0),
+    ("kitco", 0.95), ("reuters", 0.95), ("bloomberg", 0.95), ("mining.com", 0.9),
+    ("кабар", 0.9), ("kabar", 0.9), ("24.kg", 0.9), ("акипресс", 0.9), ("akipress", 0.9),
+    ("кактус", 0.85), ("kaktus", 0.85), ("kloop", 0.85), ("economist.kg", 0.85), ("tazabek", 0.85),
+    ("tengri", 0.8), ("вечерний бишкек", 0.8), ("вести", 0.8), ("open.kg", 0.75),
+    ("спутник", 0.7), ("sputnik", 0.7),
 ]
 
 # Подразделения (Приложение 1, все 18) и слова, по которым их узнаём.
@@ -186,7 +227,7 @@ DEPARTMENTS = {
     "Закупки и логистика": ["на ввоз", "импорт", "поставк", "перевал", "трасс", "дизел", "топлив", "логистик", "oil price", "brent"],
     "Финансы и экономика": ["золот", "gold", "курс доллар", "курс валют", "налог", "ставк", "нацбанк", "инфляц", "federal reserve", "dollar"],
     "Управление персоналом (HR)": ["зарплат", "вакансии", "кадр", "миграц", "профсоюз", "трудов", "вахтов"],
-    "Охрана труда и промышленная безопасность": ["авари", "погиб", "травм", "несчастн"],
+    "Охрана труда и промышленная безопасность": ["авари", "погиб", "травм", "несчастн", "обрушен", "пожар"],
     "Экология": ["эколог", "загрязнен", "выброс", "рекультивац"],
     "Связи с государством и общественностью (GR и PR)": ["жител", "митинг", "протест", "сельчан", "активист", "депутат", "закон", "недр", "лиценз", "кабмин"],
     "Служба безопасности": ["хищени", "кража", "охран"],
@@ -317,15 +358,69 @@ def keyword_found(k: str, low: str) -> bool:
     return True
 
 
-def score_news(title: str, summary: str = "") -> dict:
+GEO_RU = {"talas": "Талас", "kg": "Кыргызстан", "region": "регион", "world": "мир"}
+
+
+def split_publisher(title: str):
+    """«Заголовок - 24.KG» -> («Заголовок», «24.KG»)."""
+    m = re.search(r"\s[-–—]\s([^-–—]{2,40})$", title or "")
+    # издание пишется с заглавной буквы/цифры («- 24.KG»); «– дороги открыты» это часть заголовка
+    if m and m.group(1).strip()[:1].isupper() or (m and m.group(1).strip()[:1].isdigit()):
+        return title[:m.start()].strip(), m.group(1).strip()
+    return (title or "").strip(), ""
+
+
+def publisher_trust(name: str) -> float:
+    """Надёжность издания 0..1 (официальные источники выше, агрегаторы ниже)."""
+    low = (name or "").lower()
+    for key, v in PUBLISHER_TRUST:
+        if key in low:
+            return v
+    return 0.6
+
+
+def geo_level(text: str) -> str:
+    """talas / kg / region / world: чем ближе к руднику, тем сильнее новость в индексе."""
+    low = (text or "").lower()
+    for level, words in GEO_LEVELS:
+        if any(w in low for w in words):
+            return level
+    return "world"
+
+
+def _magnitude(base: float, rule_w: int) -> float:
+    """Сила влияния зависит от того, насколько уверенно сработало правило знака.
+    Раньше итог делился на 5 и усреднялся с моделью, поэтому шкала не выходила за ±3."""
+    w = abs(rule_w)
+    if w >= 4:
+        return min(5.0, base + 1)
+    if w == 3:
+        return base
+    if w == 2:
+        return base * 0.7
+    return base * 0.4
+
+
+def _zero(publisher: str, geo_name: str) -> dict:
+    return {"tone": "нейтральная", "impact": 0, **{c: 0 for c in CATEGORIES},
+            "departments": "", "explanation": "Не касается компании.",
+            "model_used": False, "relevant": False, "publisher": publisher,
+            "geo": geo_name, "trust": publisher_trust(publisher), "sign_source": "none"}
+
+
+def score_news(title: str, summary: str = "", source: str = "") -> dict:
     load_models()
-    # Убираем хвост источника: «... - 24.KG»
-    title = re.sub(r"\s[-–—]\s[^-–—]{2,40}$", "", title or "")
+    title, publisher = split_publisher(title)
     summary = clean(summary)
     # В Google News summary часто просто повторяет заголовок — тогда не дублируем
     text = title if title.lower() in summary.lower() else f"{title}. {summary}"
     text = clean(text)
     low = text.lower() + " "
+
+    company = any(t in low for t in COMPANY_TERMS)
+    mining_ctx = company or any(w in low for w in MINING_CTX)
+    geo_name = geo_level(low)
+    feats = extra_features(low, source)
 
     # --- категории 0..5 ---
     geo = sum(w for k, w in GEO_BOOST.items() if k in low)
@@ -341,34 +436,54 @@ def score_news(title: str, summary: str = "") -> dict:
         val = base + min(geo, 2) + (1 if severe else 0)
         cats[cat] = int(max(1, min(5, round(val))))
 
+    # Происшествия («погиб», «пожар», «остановлен») считаем, только если речь о добыче или компании
+    if mining_ctx:
+        for k, wt in INCIDENT.items():
+            if k in low:
+                cat = INCIDENT_CAT.get(k, "technological")
+                hits.append(k)
+                cats[cat] = max(cats[cat], int(min(5, round(wt + min(geo, 2) + (1 if severe else 0)))))
+
     strength = max(cats.values())
-    # Не касается: нет признаков, или один слабый признак без связи с КР/Таласом
+    # Новость про саму компанию всегда касается её (раньше «рудник остановлен» считался нулевой)
+    if company and strength == 0:
+        cats["social"] = 2
+        strength = 2
+        hits.append("упоминание компании")
     if strength == 0 or (strength < 2 and geo == 0):
-        return {"tone": "нейтральная", "impact": 0, **{c: 0 for c in CATEGORIES},
-                "departments": "", "explanation": "Не касается компании.",
-                "model_used": False, "relevant": False}
+        return _zero(publisher, geo_name)
+    if feats["hint"] and cats[feats["hint"]] == 0:
+        cats[feats["hint"]] = 1
 
     # --- знак по правилам ---
-    rule_sign = 0
-    for pattern, w in SIGN_RULES:
-        if re.search(pattern, low):
+    rule_sign, matched = 0, []
+    for pattern, w in SIGN_RULES + (CONTEXT_RULES if mining_ctx else []):
+        mt = re.search(pattern, low)
+        if mt:
             rule_sign += w
+            matched.append(mt.group(0).strip()[:40])
     rule_sign = max(-5, min(5, rule_sign))
 
-    # --- модель ---
+    # --- модель тональности ---
     m = model_tone(text)
-
+    base = min(5.0, strength + feats["bonus"])
+    sign, sign_src, note, mag = 0, "none", "", 0.0
     if rule_sign != 0:
-        direction = rule_sign / 5                       # -1..1
-        combined = 0.6 * direction + (0.4 * m if m is not None else 0.4 * direction)
-    elif m is not None and strength >= 3:
-        combined = m * 0.7                              # правил нет — модели доверяем меньше
-    else:
-        combined = 0
-
-    impact = int(round(max(-5, min(5, combined * strength))))
-    if impact == 0 and abs(combined) > 0.15:
-        impact = 1 if combined > 0 else -1
+        sign = 1 if rule_sign > 0 else -1
+        sign_src = "rule"
+        mag = _magnitude(base, rule_sign)
+        if m is not None and m * sign < -0.6:
+            mag *= 0.7
+            note = "модель тональности не согласна, сила ×0.7"
+    elif m is not None and abs(m) >= 0.6 and strength >= 3 and (geo > 0 or company):
+        # правил нет: модели верим только когда она уверена и новость близка к компании
+        sign = 1 if m > 0 else -1
+        sign_src = "model"
+        mag = _magnitude(base, 1)
+    mag *= feats["mult"]
+    impact = sign * int(round(min(5.0, mag)))
+    if sign != 0 and impact == 0:
+        impact = sign
     tone = "положительная" if impact > 0 else "отрицательная" if impact < 0 else "нейтральная"
 
     # --- подразделения ---
@@ -376,20 +491,34 @@ def score_news(title: str, summary: str = "") -> dict:
     md = model_department(text)
     if md and md not in depts:
         depts.append(md)
+    if abs(impact) >= 4 and "Руководство компании" not in depts:
+        depts.append("Руководство компании")
 
     # --- объяснение ---
     cat_txt = ", ".join(f"{CAT_RU[c]} {v}" for c, v in cats.items() if v > 0)
     parts = [f"{tone.capitalize()} ({impact:+d}).", f"Категории: {cat_txt}."]
+    if matched:
+        parts.append("Сработали правила: " + ", ".join(f"«{x}»" for x in matched[:3]) + ".")
+    elif sign_src == "model":
+        parts.append("Знак по модели тональности (правил нет).")
+    else:
+        parts.append("Явного знака нет.")
     if hits:
         parts.append("Признаки: " + ", ".join(f"«{h.strip()}»" for h in sorted(set(hits))[:5]) + ".")
+    if feats["notes"]:
+        parts.append("Уточнения: " + "; ".join(feats["notes"]) + ".")
+    if note:
+        parts.append(note + ".")
     if m is not None:
         parts.append(f"Модель тональности: {m:+.2f}.")
+    parts.append(f"География: {GEO_RU[geo_name]}.")
     if depts:
         parts.append("Затронуты: " + ", ".join(depts[:4]) + ".")
 
     return {"tone": tone, "impact": impact, **cats,
             "departments": "; ".join(depts), "explanation": " ".join(parts),
-            "model_used": m is not None, "relevant": True}
+            "model_used": m is not None, "relevant": True, "publisher": publisher,
+            "geo": geo_name, "trust": publisher_trust(publisher), "sign_source": sign_src}
 
 
 if __name__ == "__main__":
@@ -400,10 +529,14 @@ if __name__ == "__main__":
         "Почему Кыргызстану не хватает электричества - 24.KG",
         "Кабмин ввел пошлину на ввоз горного оборудования",
         "Gold price hits record high as Fed signals rate cut",
+        "\"Джеруй\". Пожар продолжается, рудник остановлен до стабилизации ситуации",
+        "На месторождении Джеруй при обрушении горной породы погиб рабочий",
+        "Осторожно, снег! На перевале Тоо-Ашуу ухудшилась погода",
+        "На перевалах Отмок и Тоо-Ашуу идет снег – дороги открыты",
         # --- должны быть 0 ---
         "Сборная Кыргызстана выиграла товарищеский матч",
         "Кыргызстанский борец завоевал золотую медаль чемпионата Азии",
-        "Снижены размеры госпошлины за нотариальное удостоверение сделок с недвижимостью",
+        "Минздрав приостановил действие лицензии лаборатории «Аквалаб»",
         "В ЕАЭС вводятся новые требования к маркировке пищевой продукции",
     ]
     for t in tests:

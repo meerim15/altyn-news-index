@@ -41,11 +41,18 @@ jobs:
       - name: Оценка новостей моделью
         run: python score_news.py
 
+      - name: Внешние индикаторы (золото, USD/KGS, погода)
+        run: python indicators.py
+        continue-on-error: true   # сбой источника не должен ломать сбор новостей
+
+      - name: Построение индекса
+        run: python build_index.py
+
       - name: Сохранить данные в репозиторий
         run: |
           git config user.name "news-bot"
           git config user.email "news-bot@users.noreply.github.com"
-          git add news.csv scored.csv
+          git add news.csv scored.csv indicators.csv index_history.csv index_now.json
           git diff --staged --quiet || git commit -m "Новости: $(date -u +'%Y-%m-%d %H:%M') UTC"
           git pull --rebase
           git push
