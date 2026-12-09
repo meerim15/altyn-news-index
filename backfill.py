@@ -1,13 +1,6 @@
 """
 Докачка новостей за прошлый период (по умолчанию — за год).
 
-Запускается ОДИН РАЗ у себя на компьютере, не на GitHub.
-Идёт по дням назад и просит у Google News новости за каждый день.
-Новости дописываются в тот же news.csv, дубли пропускаются.
-
-Если прервать (Ctrl+C или выключить ноутбук) — при следующем запуске
-продолжит с того места, где остановился (прогресс в backfill_done.txt).
-
 Запуск:
   python backfill.py              # за 365 дней
   python backfill.py --days 30    # за 30 дней (для пробы)
@@ -24,7 +17,7 @@ from collector import COLUMNS, CSV_FILE, fetch_feed, load_seen_ids, make_id, to_
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DONE_FILE = os.path.join(HERE, "backfill_done.txt")
-PAUSE_SEC = 2          # пауза между запросами, чтобы Google не заблокировал
+PAUSE_SEC = 2          # пауза между запросами
 
 # Широкие ленты: все новости сайта, по ОДНОМУ дню (сайт пишет до ~100 новостей в день)
 DAILY = {
