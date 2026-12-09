@@ -1,7 +1,7 @@
 {
-  "ts": "2026-12-09T13:00:00+00:00",
-  "index": -0.19,
-  "news": -0.31,
+  "ts": "2026-12-09T15:00:00+00:00",
+  "index": -0.2,
+  "news": -0.34,
   "indicators": 0.0,
   "indicator_parts": {
     "weather": -0.0
@@ -10,72 +10,72 @@
     {
       "title": "Отключения света в Бишкеке и Кыргызстане — график на сегодня - Economist.kg",
       "impact": -3,
-      "contribution": -1.303,
+      "contribution": -1.229,
       "geo": "kg",
-      "age_h": 6
+      "age_h": 8
     },
     {
       "title": "Жапаров попросил граждан Кыргызстана потерпеть отключения электроэнергии еще два года - Repost.uz",
       "impact": -4,
-      "contribution": -1.298,
+      "contribution": -1.225,
       "geo": "kg",
-      "age_h": 4
+      "age_h": 6
     },
     {
       "title": "График отключения электроэнергии в Чуйской и Иссык-Кульской области на 9 декабря - Tazabek.KG",
       "impact": -3,
-      "contribution": -1.191,
+      "contribution": -1.124,
       "geo": "kg",
-      "age_h": 11
+      "age_h": 13
     },
     {
-      "title": "Последние землетрясения в Кыргызстане за последние 24 часа, Wednesday, 9 December 2026 - Volcano Discovery",
-      "impact": -4,
-      "contribution": -0.787,
-      "geo": "kg",
-      "age_h": 7
-    },
-    {
-      "title": "Энергетики: О полном отключении электроприборов для бизнеса в часы пик речи не идет - Кактус.медиа",
-      "impact": -2,
-      "contribution": -0.581,
+      "title": "How to invest in gold after 30% drop in 2026? Simon Popple explains on 'Zero Sum' - Invezz",
+      "impact": -3,
+      "contribution": -0.752,
       "geo": "world",
       "age_h": 1
     },
     {
-      "title": "Землетрясение магнитудой 4,7 зафиксировали у границы Монголии и России - Liter.kz",
-      "impact": -3,
-      "contribution": -0.526,
-      "geo": "region",
+      "title": "Последние землетрясения в Кыргызстане за последние 24 часа, Wednesday, 9 December 2026 - Volcano Discovery",
+      "impact": -4,
+      "contribution": -0.701,
+      "geo": "kg",
+      "age_h": 9
+    },
+    {
+      "title": "Энергетики: О полном отключении электроприборов для бизнеса в часы пик речи не идет - Кактус.медиа",
+      "impact": -2,
+      "contribution": -0.549,
+      "geo": "world",
       "age_h": 3
     },
     {
       "title": "2027 outlook in focus as gold rises ahead of Fed rate decision - www.tmgm.com",
       "impact": 2,
-      "contribution": 0.498,
+      "contribution": 0.488,
       "geo": "world",
-      "age_h": 1
+      "age_h": 3
     },
     {
       "title": "Gold Edges Higher As Yields Dip Ahead Of Fed Decision - Nasdaq",
       "impact": 2,
-      "contribution": 0.491,
+      "contribution": 0.482,
       "geo": "world",
-      "age_h": 3
+      "age_h": 5
     },
     {
       "title": "Treasury yields edge lower ahead of the Federal Reserve's interest rate decision - CNBC",
       "impact": -2,
-      "contribution": -0.489,
+      "contribution": -0.479,
       "geo": "world",
-      "age_h": 3
+      "age_h": 5
     },
     {
-      "title": "Fed Meeting Interest Rates: US Federal Reserve Expected to Raise Rates by 25 BPS as Trump Urges Policymakers to Cut Borrowing Costs - Kotak Neo",
-      "impact": 2,
-      "contribution": 0.477,
-      "geo": "world",
-      "age_h": 6
+      "title": "Землетрясение магнитудой 4,7 зафиксировали у границы Монголии и России - Liter.kz",
+      "impact": -3,
+      "contribution": -0.468,
+      "geo": "region",
+      "age_h": 5
     }
   ]
 }
