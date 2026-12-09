@@ -2,15 +2,16 @@
 Сборщик новостей для кейса «Альянс Алтын».
 
 Что делает:
-  - каждые N минут обходит RSS-ленты;
+  - обходит RSS-ленты Google News (запросы по категориям риска,
+    подразделениям, мировым темам + широкие ленты сайтов);
   - новые новости дописывает в news.csv;
   - дубли пропускает (по ссылке и по заголовку);
+  - новости старше 30 дней пропускает (историю докачивает backfill.py);
   - если какой-то источник упал, пишет ошибку и идёт дальше.
 
 Запуск:
-  pip install feedparser requests pandas
   python collector.py          # работает постоянно, пока не нажмёшь Ctrl+C
-  python collector.py --once   # один проход и выход (удобно для Планировщика задач)
+  python collector.py --once   # один проход и выход (так запускает GitHub Actions)
 """
 
 import csv
@@ -18,33 +19,84 @@ import hashlib
 import os
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from urllib.parse import quote
 
 import feedparser
 import requests
 
 # ---------- НАСТРОЙКИ ----------
 
-CSV_FILE = "news.csv"
-INTERVAL_MINUTES = 15          # как часто проверять ленты
+HERE = os.path.dirname(os.path.abspath(__file__))
+CSV_FILE = os.path.join(HERE, "news.csv")
+INTERVAL_MINUTES = 15          # как часто проверять ленты в режиме без --once
+MAX_AGE_DAYS = 30              # новости старше этого не собираем
 
-# Google News RSS: стабильно работает и умеет фильтровать по сайту и словам.
-GN = "https://news.google.com/rss/search?q={q}&hl=ru&gl=KG&ceid=KG:ru"
+
+def gn(query, lang="ru", days=2):
+    """Ссылка на Google News RSS по запросу, только свежие новости."""
+    q = quote(f"{query} when:{days}d")
+    if lang == "en":
+        return f"https://news.google.com/rss/search?q={q}&hl=en&gl=US&ceid=US:en"
+    return f"https://news.google.com/rss/search?q={q}&hl=ru&gl=KG&ceid=KG:ru"
+
 
 FEEDS = {
-    # Кыргызские СМИ (через Google News, фильтр по сайту)
-    "24.kg":        GN.format(q="site:24.kg"),
-    "kaktus.media": GN.format(q="site:kaktus.media"),
-    "akipress":     GN.format(q="site:akipress.org"),
-    "kabar.kg":     GN.format(q="site:kabar.kg"),
-    # Тематические запросы — то, что важно для золотодобычи
-    "gn_gold_kg":   GN.format(q="золото+Кыргызстан"),
-    "gn_jerooy":    GN.format(q="Джеруй+OR+Талас+рудник"),
-    "gn_energy":    GN.format(q="электроэнергия+Кыргызстан+отключения"),
-    "gn_pass":      GN.format(q="перевал+Тоо-Ашуу+OR+Отмок"),
-    "gn_gold_world": "https://news.google.com/rss/search?q=gold+price&hl=en&gl=US&ceid=US:en",
-    # Прямые RSS сайтов можно добавить сюда, когда проверишь адрес в браузере:
-    # "24.kg_rss": "https://24.kg/rss/",
+    # --- Сама компания ---
+    "company":        gn('"Альянс Алтын" OR Джеруй'),
+    "company_en":     gn("Jerooy gold", lang="en", days=7),
+
+    # --- Экономический ---
+    "eco_gold":       gn('"цена золота" OR "золото подорожало" OR "золото подешевело"'),
+    "eco_rate":       gn('Нацбанк "учетная ставка" OR "курс доллара" Кыргызстан'),
+    "eco_fuel":       gn("дизельное топливо цены Кыргызстан"),
+    "eco_duty":       gn("пошлина ввоз оборудования Кыргызстан OR ЕАЭС"),
+
+    # --- Политический ---
+    "pol_subsoil":    gn("недропользование OR недра закон Кыргызстан"),
+    "pol_license":    gn("лицензия месторождение Кыргызстан"),
+    "pol_mining":     gn("горнодобывающая отрасль Кыргызстан"),
+
+    # --- Социальный ---
+    "soc_talas":      gn("Талас жители рудник OR месторождение"),
+    "soc_protest":    gn("митинг OR протест рудник Кыргызстан"),
+
+    # --- Технологический ---
+    "tech_power":     gn("отключения электроэнергии Кыргызстан"),
+    "tech_pass":      gn('"Тоо-Ашуу" OR "перевал Отмок" OR "Бишкек — Талас"'),
+    "tech_cyber":     gn("кибератака Кыргызстан"),
+
+    # --- Природный ---
+    "nat_quake":      gn("землетрясение Кыргызстан OR Талас"),
+    "nat_hazard":     gn("сель OR лавина OR паводок Таласская область"),
+    "nat_water":      gn("маловодье ГЭС Кыргызстан"),
+
+    # --- Подразделения, не покрытые категориями ---
+    "dep_hr":         gn("зарплаты горняков OR вахтовый метод OR отток специалистов Кыргызстан"),
+    "dep_safety":     gn("несчастный случай рудник OR авария шахта Кыргызстан"),
+    "dep_ecology":    gn("экология горнодобыча OR хвостохранилище Кыргызстан"),
+    "dep_security":   gn("хищение золота OR охрана месторождения Кыргызстан"),
+    "dep_it":         gn("связь интернет сбой Кыргызстан OR цифровизация горнодобычи"),
+    "dep_medical":    gn("эпидемия OR вспышка заболевания Кыргызстан"),
+    "dep_build":      gn("строительство дороги Талас OR ремонт трассы Бишкек Талас"),
+    "dep_tech":       gn("новая технология извлечения золота", days=7),
+
+    # --- Мировые новости ---
+    "w_gold":         gn("gold price OR central banks gold buying", lang="en"),
+    "w_fed":          gn("Federal Reserve interest rate decision", lang="en"),
+    "w_dollar":       gn("US dollar index", lang="en"),
+    "w_oil":          gn("oil price Brent", lang="en"),
+    "w_mining":       gn("gold mining industry news", lang="en"),
+    "w_sanctions":    gn("санкции Россия Китай поставки оборудования"),
+    "w_centasia":     gn("Central Asia mining OR Kyrgyzstan economy", lang="en", days=7),
+    "w_tech":         gn("gold mining technology cyanide OR heap leaching", lang="en", days=7),
+    "w_ru_gold":      gn('"мировые цены на золото" OR "золото на бирже"'),
+
+    # --- Широкие ленты: чтобы не пропустить неожиданное и для нулевых новостей ---
+    "24.kg":          gn("site:24.kg", days=1),
+    "kaktus.media":   gn("site:kaktus.media", days=1),
+    "akipress":       gn("site:akipress.org", days=1),
+    "kabar.kg":       gn("site:kabar.kg", days=1),
 }
 
 COLUMNS = ["id", "source", "title", "summary", "link", "published", "collected_at"]
@@ -60,13 +112,13 @@ def make_id(link: str, title: str) -> str:
 
 
 def load_seen_ids() -> set:
-    """Читаем id уже сохранённых новостей из CSV."""
+    """Читаем id и заголовки уже сохранённых новостей из CSV."""
     seen = set()
     if os.path.exists(CSV_FILE):
         with open(CSV_FILE, encoding="utf-8") as f:
             for row in csv.DictReader(f):
                 seen.add(row["id"])
-                seen.add(row["title"].strip().lower())  # дубль по заголовку
+                seen.add(row["title"].strip().lower())
     return seen
 
 
@@ -93,15 +145,18 @@ def fetch_feed(name: str, url: str) -> list:
 def collect_once(seen: set) -> int:
     """Один проход по всем лентам. Возвращает число новых новостей."""
     new_rows = []
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(timezone.utc)
+    oldest = now - timedelta(days=MAX_AGE_DAYS)
 
     for name, url in FEEDS.items():
-        entries = fetch_feed(name, url)
-        for e in entries:
+        for e in fetch_feed(name, url):
             title = (e.get("title") or "").strip()
             link = e.get("link", "")
             nid = make_id(link, title)
             if not title or nid in seen or title.lower() in seen:
+                continue
+            pub = to_iso(e)
+            if pub and datetime.fromisoformat(pub) < oldest:
                 continue
             seen.add(nid)
             seen.add(title.lower())
@@ -111,8 +166,8 @@ def collect_once(seen: set) -> int:
                 "title": title,
                 "summary": (e.get("summary") or "").strip(),
                 "link": link,
-                "published": to_iso(e),
-                "collected_at": now,
+                "published": pub,
+                "collected_at": now.isoformat(),
             })
 
     if new_rows:
