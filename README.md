@@ -1,0 +1,1 @@
+# altyn-news-index
