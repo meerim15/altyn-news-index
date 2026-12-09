@@ -1,82 +1,82 @@
 {
-  "ts": "2026-12-09T18:00:00+00:00",
-  "index": -0.35,
-  "news": -0.31,
-  "indicators": -0.4,
+  "ts": "2026-12-09T19:00:00+00:00",
+  "index": -0.81,
+  "news": -0.32,
+  "indicators": -1.55,
   "indicator_parts": {
-    "gold_usd": -0.6259147384566215,
+    "gold_usd": -2.433330775945843,
     "weather": -0.0
   },
   "top_events": [
     {
       "title": "Отключения света в Бишкеке и Кыргызстане — график на сегодня - Economist.kg",
       "impact": -3,
-      "contribution": -1.127,
-      "geo": "kg",
-      "age_h": 11
-    },
-    {
-      "title": "Жапаров попросил граждан Кыргызстана потерпеть отключения электроэнергии еще два года - Repost.uz",
-      "impact": -4,
-      "contribution": -1.124,
-      "geo": "kg",
-      "age_h": 9
-    },
-    {
-      "title": "График отключения электроэнергии в Чуйской и Иссык-Кульской области на 9 декабря - Tazabek.KG",
-      "impact": -3,
-      "contribution": -1.031,
-      "geo": "kg",
-      "age_h": 16
-    },
-    {
-      "title": "How to invest in gold after 30% drop in 2026? Simon Popple explains on 'Zero Sum' - Invezz",
-      "impact": -3,
-      "contribution": -0.731,
-      "geo": "world",
-      "age_h": 4
-    },
-    {
-      "title": "Последние землетрясения в Кыргызстане за последние 24 часа, Wednesday, 9 December 2026 - Volcano Discovery",
-      "impact": -4,
-      "contribution": -0.59,
+      "contribution": -1.095,
       "geo": "kg",
       "age_h": 12
     },
     {
+      "title": "Жапаров попросил граждан Кыргызстана потерпеть отключения электроэнергии еще два года - Repost.uz",
+      "impact": -4,
+      "contribution": -1.092,
+      "geo": "kg",
+      "age_h": 10
+    },
+    {
+      "title": "График отключения электроэнергии в Чуйской и Иссык-Кульской области на 9 декабря - Tazabek.KG",
+      "impact": -3,
+      "contribution": -1.002,
+      "geo": "kg",
+      "age_h": 17
+    },
+    {
+      "title": "How to invest in gold after 30% drop in 2026? Simon Popple explains on 'Zero Sum' - Invezz",
+      "impact": -3,
+      "contribution": -0.724,
+      "geo": "world",
+      "age_h": 5
+    },
+    {
+      "title": "Последние землетрясения в Кыргызстане за последние 24 часа, Wednesday, 9 December 2026 - Volcano Discovery",
+      "impact": -4,
+      "contribution": -0.557,
+      "geo": "kg",
+      "age_h": 13
+    },
+    {
       "title": "Энергетики: О полном отключении электроприборов для бизнеса в часы пик речи не идет - Кактус.медиа",
       "impact": -2,
-      "contribution": -0.503,
+      "contribution": -0.489,
       "geo": "world",
-      "age_h": 6
+      "age_h": 7
     },
     {
       "title": "Why Gold Could Rally Even If Fed Hikes Interest Rates - Yahoo! Finance Canada",
       "impact": 2,
-      "contribution": 0.493,
+      "contribution": 0.488,
       "geo": "world",
-      "age_h": 2
+      "age_h": 3
     },
     {
       "title": "2027 outlook in focus as gold rises ahead of Fed rate decision - www.tmgm.com",
       "impact": 2,
-      "contribution": 0.474,
+      "contribution": 0.47,
       "geo": "world",
-      "age_h": 6
+      "age_h": 7
+    },
+    {
+      "title": "Sanctions against Russia pose risks to Central Asia’s development — Russian MFA - 24.KG",
+      "impact": -2,
+      "contribution": -0.464,
+      "geo": "region",
+      "age_h": 9
     },
     {
       "title": "Gold Edges Higher As Yields Dip Ahead Of Fed Decision - Nasdaq",
       "impact": 2,
-      "contribution": 0.468,
+      "contribution": 0.463,
       "geo": "world",
-      "age_h": 8
-    },
-    {
-      "title": "Treasury yields edge lower ahead of the Federal Reserve's interest rate decision - CNBC",
-      "impact": -2,
-      "contribution": -0.466,
-      "geo": "world",
-      "age_h": 8
+      "age_h": 9
     }
   ]
 }
