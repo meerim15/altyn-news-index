@@ -1,83 +1,83 @@
 {
-  "ts": "2026-12-10T22:00:00+00:00",
-  "index": -0.74,
-  "news": -0.45,
-  "indicators": -1.17,
+  "ts": "2026-12-10T23:00:00+00:00",
+  "index": -0.71,
+  "news": -0.47,
+  "indicators": -1.07,
   "indicator_parts": {
-    "gold_usd": -2.5,
-    "usd_kgs": 4.062565670440823e-14,
+    "gold_usd": -2.2932140456796315,
+    "usd_kgs": -0.0,
     "weather": -0.0
   },
   "top_events": [
     {
       "title": "После решения Федеральной резервной системы по процентным ставкам мировые цены на золото достигли трехнедельного максимума. - Vietnam.vn",
       "impact": 5,
-      "contribution": 1.034,
+      "contribution": 1.024,
       "geo": "world",
-      "age_h": 21
+      "age_h": 22
     },
     {
       "title": "На перевале Тоо-Ашуу идет снег, дорожники обрабатывают трассу от гололеда - Кабар",
       "impact": -2,
-      "contribution": -0.999,
+      "contribution": -0.971,
       "geo": "talas",
-      "age_h": 16
+      "age_h": 17
     },
     {
       "title": "Движение через Тоо-Ашуу не ограничено, несмотря на снегопад — Минтранс - Economist.kg",
       "impact": -2,
-      "contribution": -0.996,
+      "contribution": -0.968,
       "geo": "talas",
-      "age_h": 14
+      "age_h": 15
     },
     {
       "title": "Цены на золото сегодня, 10 декабря 2026 года: Мировые цены на золото резко выросли после решения ФРС. - Vietnam.vn",
       "impact": 4,
-      "contribution": 0.886,
+      "contribution": 0.878,
       "geo": "world",
-      "age_h": 23
+      "age_h": 24
     },
     {
       "title": "Kyrgyzstan discusses ways to mitigate sanctions risks with UK parliamentarians - Economist.kg",
       "impact": -3,
-      "contribution": -0.874,
+      "contribution": -0.873,
       "geo": "kg",
-      "age_h": 34
+      "age_h": 35
     },
     {
       "title": "US Fed Rate Hike Impact on Gold: Prices Fall Nearly 2% as Federal Reserve Signals Two More Rate Hikes in 2027 - Kotak Neo",
       "impact": -4,
-      "contribution": -0.847,
+      "contribution": -0.839,
       "geo": "world",
-      "age_h": 18
+      "age_h": 19
+    },
+    {
+      "title": "Dollar jumps 1.00% as gold slides 2.58% and euro falls to $1.0765 - CEO Economy",
+      "impact": -3,
+      "contribution": -0.751,
+      "geo": "world",
+      "age_h": 1
     },
     {
       "title": "Harmony Gold Mining Shares Fall 7% as Precious-Metal Miners Weaken - www.tokenpost.com",
       "impact": -3,
-      "contribution": -0.723,
+      "contribution": -0.716,
       "geo": "world",
-      "age_h": 5
+      "age_h": 6
     },
     {
       "title": "Gold prices fall 1.7% as Fed rate hike: Gold futures and ETF outlook - Beinsure",
       "impact": -3,
-      "contribution": -0.698,
+      "contribution": -0.691,
       "geo": "world",
-      "age_h": 8
-    },
-    {
-      "title": "На перевалах снег. Введено временное ограничение на перевале Тоо-Ашуу - EGOV.KG",
-      "impact": -4,
-      "contribution": -0.696,
-      "geo": "talas",
-      "age_h": 56
+      "age_h": 9
     },
     {
       "title": "Золото подешевело до $3770 после повышения ставки ФРС США - Журнал «Золото и технологии",
       "impact": -3,
-      "contribution": -0.691,
+      "contribution": -0.684,
       "geo": "world",
-      "age_h": 9
+      "age_h": 10
     }
   ]
 }
