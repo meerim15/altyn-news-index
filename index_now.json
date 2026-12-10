@@ -1,10 +1,10 @@
 {
-  "ts": "2026-12-10T12:00:00+00:00",
-  "index": -0.13,
-  "news": -0.41,
-  "indicators": 0.29,
+  "ts": "2026-12-10T14:00:00+00:00",
+  "index": -0.19,
+  "news": -0.39,
+  "indicators": 0.11,
   "indicator_parts": {
-    "gold_usd": 0.6201615773442978,
+    "gold_usd": 0.23430349953009463,
     "usd_kgs": -0.0,
     "weather": -0.0
   },
@@ -12,70 +12,70 @@
     {
       "title": "На перевале Тоо-Ашуу идет снег, дорожники обрабатывают трассу от гололеда - Кабар",
       "impact": -2,
-      "contribution": -1.334,
+      "contribution": -1.259,
       "geo": "talas",
-      "age_h": 6
+      "age_h": 8
     },
     {
       "title": "Движение через Тоо-Ашуу не ограничено, несмотря на снегопад — Минтранс - Economist.kg",
       "impact": -2,
-      "contribution": -1.33,
+      "contribution": -1.255,
       "geo": "talas",
-      "age_h": 4
+      "age_h": 6
     },
     {
       "title": "После решения Федеральной резервной системы по процентным ставкам мировые цены на золото достигли трехнедельного максимума. - Vietnam.vn",
       "impact": 5,
-      "contribution": 1.138,
-      "geo": "world",
-      "age_h": 11
-    },
-    {
-      "title": "Цены на золото сегодня, 10 декабря 2026 года: Мировые цены на золото резко выросли после решения ФРС. - Vietnam.vn",
-      "impact": 4,
-      "contribution": 0.976,
+      "contribution": 1.117,
       "geo": "world",
       "age_h": 13
     },
     {
-      "title": "US Fed Rate Hike Impact on Gold: Prices Fall Nearly 2% as Federal Reserve Signals Two More Rate Hikes in 2027 - Kotak Neo",
-      "impact": -4,
-      "contribution": -0.933,
+      "title": "Цены на золото сегодня, 10 декабря 2026 года: Мировые цены на золото резко выросли после решения ФРС. - Vietnam.vn",
+      "impact": 4,
+      "contribution": 0.957,
       "geo": "world",
-      "age_h": 8
+      "age_h": 15
     },
     {
-      "title": "На перевалах снег. Введено временное ограничение на перевале Тоо-Ашуу - EGOV.KG",
+      "title": "US Fed Rate Hike Impact on Gold: Prices Fall Nearly 2% as Federal Reserve Signals Two More Rate Hikes in 2027 - Kotak Neo",
       "impact": -4,
-      "contribution": -0.929,
-      "geo": "talas",
-      "age_h": 46
+      "contribution": -0.915,
+      "geo": "world",
+      "age_h": 10
     },
     {
       "title": "Kyrgyzstan discusses ways to mitigate sanctions risks with UK parliamentarians - Economist.kg",
       "impact": -3,
-      "contribution": -0.893,
+      "contribution": -0.889,
       "geo": "kg",
-      "age_h": 24
+      "age_h": 26
+    },
+    {
+      "title": "На перевалах снег. Введено временное ограничение на перевале Тоо-Ашуу - EGOV.KG",
+      "impact": -4,
+      "contribution": -0.876,
+      "geo": "talas",
+      "age_h": 48
+    },
+    {
+      "title": "Золото подешевело до $3770 после повышения ставки ФРС США - Журнал «Золото и технологии",
+      "impact": -3,
+      "contribution": -0.746,
+      "geo": "world",
+      "age_h": 1
     },
     {
       "title": "The Fed повысила ставку, мировые цены на золото снизились на 1,6% - IDNFinancials",
-      "impact": -3,
-      "contribution": -0.756,
-      "geo": "world",
-      "age_h": 0
-    },
-    {
-      "title": "Central Banks Support Gold Outlook Despite 2026 Price Decline - cwibc.co.id",
       "impact": -3,
       "contribution": -0.742,
       "geo": "world",
       "age_h": 2
     },
     {
-      "title": "Цены на золото сегодня, 10 декабря: резкий рост. - Vietnam.vn",
-      "impact": 3,
-      "contribution": 0.725,
+      "title": "Central Banks Support Gold Outlook Despite 2026 Price Decline - cwibc.co.id",
+      "impact": -3,
+      "contribution": -0.728,
       "geo": "world",
       "age_h": 4
     }
