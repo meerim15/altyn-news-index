@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: collect-news           # не пересекается со сбором: оба пишут в репозиторий
+  group: digest                 # своя очередь: пишет только в digests/, сбору не мешает
   cancel-in-progress: false
 
 jobs:

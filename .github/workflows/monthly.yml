@@ -13,7 +13,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: collect-news
+  group: monthly-report        # своя очередь: пишет только в reports/
   cancel-in-progress: false
 
 jobs:
