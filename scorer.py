@@ -14,9 +14,13 @@
 """
 
 import re
+from functools import lru_cache
 
 
 
+
+# Меняйте при правке словарей и правил: score_news.py сам переоценит строки старой версии
+VERSION = "2026-12-10"
 
 CATEGORIES = ["economic", "political", "social", "technological", "natural"]
 CAT_RU = {
@@ -73,6 +77,8 @@ TRAPS = {
     "gold": ["medal", "golden globe", "goldman"],
     "дорог": ["дорогой", "дорогие", "дорогая", "дорого "],
     "закон": ["законн", "закономер"],
+    "землетрясени": ["последние землетрясения"],   # сводки-списки Volcano Discovery, не события
+    "earthquake": ["latest earthquakes"],
     "лиценз": ["лаборатор", "аптек", "медицинск", "водительск", "такси", "клиник", "школ", "перевозчик", "банк "],
 }
 
@@ -200,8 +206,9 @@ INCIDENT_CAT = {"нападени": "social"}      # остальные → tech
 
 GEO_LEVELS = [
     ("talas", ["талас", "джеруй", "jerooy", "тоо-ашуу", "отмок", "суусамыр", "альянс алтын", "alliance altyn"]),
-    ("kg", ["кыргыз", "бишкек", "kyrgyz", "жогорку", "нацбанк", "нбкр", "кабмин", "иссык", "чуй"]),
-    ("region", ["казахст", "узбекист", "таджикист", "китай", "росси", "еаэс", "central asia", "kazakh", "uzbek", "china"]),
+    ("kg", ["кыргыз", "киргиз", "бишкек", "kyrgyz", "жогорку", "нацбанк", "нбкр", "кабмин", "иссык", "чуй",
+            "джалал-абад", "нарын", "баткен", "ошск", "ош ", "жк "]),
+    ("region", ["центральной ази", "центральная ази", "центральную ази", "алматы", "ташкент", "казахст", "узбекист", "таджикист", "китай", "росси", "еаэс", "central asia", "kazakh", "uzbek", "china"]),
 ]
 
 PUBLISHER_TRUST = [
@@ -345,9 +352,19 @@ def clean(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+@lru_cache(maxsize=None)
+def _word_start(w: str):
+    return re.compile(r"(?<![0-9a-zа-яё])" + re.escape(w))
+
+
+def has(w: str, low: str) -> bool:
+    """Слово начинается с w. Так «сотрудник» не находит «рудник», «внедрение» — «недр»."""
+    return bool(_word_start(w).search(low))
+
+
 def keyword_found(k: str, low: str) -> bool:
     """Есть ли ключевое слово в тексте, с учётом ловушек."""
-    if k not in low:
+    if not has(k, low):
         return False
     for trap in TRAPS.get(k, []):
         if trap in low:
@@ -380,7 +397,7 @@ def geo_level(text: str) -> str:
     """talas / kg / region / world: чем ближе к руднику, тем сильнее новость в индексе."""
     low = (text or "").lower()
     for level, words in GEO_LEVELS:
-        if any(w in low for w in words):
+        if any(has(w, low) for w in words):
             return level
     return "world"
 
@@ -415,12 +432,12 @@ def score_news(title: str, summary: str = "", source: str = "") -> dict:
     low = text.lower() + " "
 
     company = any(t in low for t in COMPANY_TERMS)
-    mining_ctx = company or any(w in low for w in MINING_CTX)
+    mining_ctx = company or any(has(w, low) for w in MINING_CTX)
     geo_name = geo_level(low)
     feats = extra_features(low, source)
 
     # --- категории 0..5 ---
-    geo = sum(w for k, w in GEO_BOOST.items() if k in low)
+    geo = sum(w for k, w in GEO_BOOST.items() if has(k, low))
     severe = any(s in low for s in SEVERITY)
     cats, hits = {}, []
     for cat, words in KEYWORDS.items():
@@ -436,10 +453,14 @@ def score_news(title: str, summary: str = "", source: str = "") -> dict:
     # Происшествия («погиб», «пожар», «остановлен») считаем, только если речь о добыче или компании
     if mining_ctx:
         for k, wt in INCIDENT.items():
-            if k in low:
+            if has(k, low):
                 cat = INCIDENT_CAT.get(k, "technological")
                 hits.append(k)
                 cats[cat] = max(cats[cat], int(min(5, round(wt + min(geo, 2) + (1 if severe else 0)))))
+
+    # Стихия в другой стране руднику не угрожает (землетрясение в Японии, сель в Азербайджане)
+    if geo_name == "world" and not company and not has("пандеми", low):
+        cats["natural"] = 0
 
     strength = max(cats.values())
     # Новость про саму компанию всегда касается её (раньше «рудник остановлен» считался нулевой)
@@ -481,10 +502,13 @@ def score_news(title: str, summary: str = "", source: str = "") -> dict:
     impact = sign * int(round(min(5.0, mag)))
     if sign != 0 and impact == 0:
         impact = sign
+    # Мировое событие без связи с Кыргызстаном влияет косвенно — кроме цены золота (это выручка)
+    if geo_name == "world" and not company and not any(h in ("золот", "gold") for h in hits):
+        impact = max(-2, min(2, impact))
     tone = "положительная" if impact > 0 else "отрицательная" if impact < 0 else "нейтральная"
 
     # --- подразделения ---
-    depts = [d for d, words in DEPARTMENTS.items() if any(w in low for w in words)]
+    depts = [d for d, words in DEPARTMENTS.items() if any(has(w, low) for w in words)]
     md = model_department(text)
     if md and md not in depts:
         depts.append(md)

@@ -1,10 +1,12 @@
 """
 Оценивает новости из news.csv и пишет scored.csv.
 
-  python score_news.py          # только новые (по id)
-  python score_news.py --all    # переоценить всё заново (после правки словарей)
+  python score_news.py          # новые новости + строки, оценённые старой версией правил
+  python score_news.py --all    # переоценить всё заново
 
-Новые колонки: geo (talas/kg/region/world), publisher, trust, sign_source (rule/model/none).
+Версия правил хранится в колонке version (scorer.VERSION): поправили словари —
+поменяйте VERSION, и при следующем запуске старые строки переоценятся сами.
+Результат сохраняется частями, поэтому остановка по времени не теряет сделанное.
 """
 
 import os
@@ -12,15 +14,16 @@ import sys
 
 import pandas as pd
 
-from scorer import CATEGORIES, score_news
+from scorer import CATEGORIES, VERSION, score_news
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NEWS_FILE = os.path.join(HERE, "news.csv")
 SCORED_FILE = os.path.join(HERE, "scored.csv")
+CHUNK = 2000
 
 COLUMNS = ["id", "published", "source", "title", "link", "tone", "impact", *CATEGORIES,
            "departments", "explanation", "relevant", "model_used",
-           "geo", "publisher", "trust", "sign_source"]
+           "geo", "publisher", "trust", "sign_source", "version"]
 
 
 def score_rows(df):
@@ -35,7 +38,7 @@ def score_rows(df):
             "departments": r["departments"], "explanation": r["explanation"],
             "relevant": r["relevant"], "model_used": r["model_used"],
             "geo": r["geo"], "publisher": r["publisher"], "trust": r["trust"],
-            "sign_source": r["sign_source"],
+            "sign_source": r["sign_source"], "version": VERSION,
         })
     return pd.DataFrame(rows, columns=COLUMNS)
 
@@ -46,28 +49,25 @@ def main():
         return
     redo = "--all" in sys.argv
     news = pd.read_csv(NEWS_FILE, dtype=str).fillna("")
-    old = None
-    done = set()
+    kept = pd.DataFrame(columns=COLUMNS)
     if os.path.exists(SCORED_FILE) and not redo:
-        old = pd.read_csv(SCORED_FILE, dtype=str).fillna("")
-        # строки, оценённые старой версией (нет geo/trust), переоцениваем один раз
-        stale = old["geo"] == "" if "geo" in old else pd.Series(True, index=old.index)
+        old = pd.read_csv(SCORED_FILE, dtype=str).fillna("").reindex(columns=COLUMNS, fill_value="")
+        stale = old["version"] != VERSION
         if stale.any():
-            print(f"Переоцениваю старой версией оценённые строки: {int(stale.sum())}")
-        old = old[~stale]
-        done = set(old["id"])
+            print(f"Переоцениваю строки старой версии правил: {int(stale.sum())}")
+        kept = old[~stale & old["id"].isin(news["id"])]
 
-    todo = news[~news["id"].isin(done)]
+    todo = news[~news["id"].isin(set(kept["id"]))]
     print(f"Новостей для оценки: {len(todo)}")
     if todo.empty:
         return
-    out = score_rows(todo)
-    if old is not None:
-        # старые строки без новых колонок остаются, новые колонки у них пустые
-        out = pd.concat([old.reindex(columns=COLUMNS), out], ignore_index=True)
-    out.to_csv(SCORED_FILE, index=False, encoding="utf-8")
-    rel = out[out["relevant"].astype(str) == "True"]
-    print(f"Всего в scored.csv: {len(out)}, касаются компании: {len(rel)}")
+    for start in range(0, len(todo), CHUNK):
+        part = score_rows(todo.iloc[start:start + CHUNK])
+        kept = pd.concat([kept, part], ignore_index=True)
+        kept.to_csv(SCORED_FILE, index=False, encoding="utf-8")
+        print(f"  сохранено {min(start + CHUNK, len(todo))} из {len(todo)}")
+    rel = kept[kept["relevant"].astype(str) == "True"]
+    print(f"Всего в scored.csv: {len(kept)}, касаются компании: {len(rel)}")
 
 
 if __name__ == "__main__":

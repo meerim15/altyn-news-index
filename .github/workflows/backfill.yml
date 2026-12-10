@@ -27,6 +27,8 @@ jobs:
         run: pip install feedparser requests pandas
       - name: Докачка новостей
         run: python backfill.py --days ${{ github.event.inputs.days }}
+        timeout-minutes: 320      # оставляем время на сохранение; повторный запуск продолжит
+        continue-on-error: true
       - name: Сохранить в репозиторий
         if: always()
         run: |

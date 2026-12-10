@@ -15,7 +15,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 60         # с запасом: после докачки истории первая оценка идёт дольше
+    timeout-minutes: 120        # после докачки истории первая оценка идёт долго; результат сохраняется частями
     steps:
       - uses: actions/checkout@v4
 
@@ -40,6 +40,8 @@ jobs:
 
       - name: Оценка новостей моделью
         run: python score_news.py
+        timeout-minutes: 80       # не успела — сохранённая часть уйдёт в репозиторий, остальное в следующий раз
+        continue-on-error: true
 
       - name: Внешние индикаторы (золото, USD/KGS, погода)
         run: python indicators.py
