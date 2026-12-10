@@ -26,7 +26,7 @@ import build_index as bi
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 HORIZON = 14
-MIN_DAYS = 21          # меньше — честно говорим, что истории мало
+MIN_DAYS = 180         # прогноз включается сам, когда в ряду накопится полгода дней с данными
 MIN_EVENTS = 5         # день в ряду, только если в окне 30 дней ≥ 5 событий
 SEASON_DAYS = 330      # сезонная поправка — только при истории почти за год
 Z80 = 1.2816
@@ -66,7 +66,7 @@ def predict(p: dict, horizon: int = HORIZON) -> pd.DataFrame:
 
 def backtest(y: pd.Series, h: int = 7, max_origins: int = 60) -> dict:
     """Прогноз на h дней из прошлых дней против факта и против «как сегодня»."""
-    origins = range(max(MIN_DAYS, len(y) - h - max_origins), len(y) - h)
+    origins = range(max(21, len(y) - h - max_origins), len(y) - h)
     err_m, err_n = [], []
     for o in origins:
         p = fit(y.iloc[: o + 1])
@@ -98,8 +98,8 @@ def main():
 
     if len(y) < MIN_DAYS:
         out["status"] = "мало истории"
-        out["note"] = (f"В ряду {len(y)} дней, для прогноза нужно не меньше {MIN_DAYS}. "
-                       "Прогноз появится после докачки истории.")
+        out["note"] = (f"Прогноз включится автоматически, когда накопится история: сейчас {len(y)} дн. "
+                       f"с данными, нужно не меньше {MIN_DAYS}. Модель и проверка точности уже готовы.")
         out["forecast"] = []
     else:
         p = fit(y)
