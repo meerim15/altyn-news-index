@@ -982,5 +982,14 @@ try:
 except ImportError:
     pass
 
+# Экран сделан в светлой дизайн-системе компании: тёмную тему браузера не применяем
+FORCE_LIGHT = """() => {
+  const url = new URL(window.location);
+  if (url.searchParams.get('__theme') !== 'light') {
+    url.searchParams.set('__theme', 'light');
+    window.location.href = url.href;
+  }
+}"""
+
 if __name__ == "__main__":
-    demo.launch(theme=THEME, css=CSS)
+    demo.launch(theme=THEME, css=CSS, js=FORCE_LIGHT)
