@@ -1,10 +1,10 @@
 {
-  "ts": "2026-12-10T10:00:00+00:00",
-  "index": -0.19,
-  "news": -0.4,
-  "indicators": 0.13,
+  "ts": "2026-12-10T12:00:00+00:00",
+  "index": -0.13,
+  "news": -0.41,
+  "indicators": 0.29,
   "indicator_parts": {
-    "gold_usd": 0.2862838166003209,
+    "gold_usd": 0.6201615773442978,
     "usd_kgs": -0.0,
     "weather": -0.0
   },
@@ -12,72 +12,72 @@
     {
       "title": "На перевале Тоо-Ашуу идет снег, дорожники обрабатывают трассу от гололеда - Кабар",
       "impact": -2,
-      "contribution": -1.413,
+      "contribution": -1.334,
       "geo": "talas",
-      "age_h": 4
+      "age_h": 6
     },
     {
       "title": "Движение через Тоо-Ашуу не ограничено, несмотря на снегопад — Минтранс - Economist.kg",
       "impact": -2,
-      "contribution": -1.409,
+      "contribution": -1.33,
       "geo": "talas",
-      "age_h": 2
+      "age_h": 4
     },
     {
       "title": "После решения Федеральной резервной системы по процентным ставкам мировые цены на золото достигли трехнедельного максимума. - Vietnam.vn",
       "impact": 5,
-      "contribution": 1.161,
-      "geo": "world",
-      "age_h": 9
-    },
-    {
-      "title": "Цены на золото сегодня, 10 декабря 2026 года: Мировые цены на золото резко выросли после решения ФРС. - Vietnam.vn",
-      "impact": 4,
-      "contribution": 0.995,
+      "contribution": 1.138,
       "geo": "world",
       "age_h": 11
     },
     {
-      "title": "На перевалах снег. Введено временное ограничение на перевале Тоо-Ашуу - EGOV.KG",
-      "impact": -4,
-      "contribution": -0.984,
-      "geo": "talas",
-      "age_h": 44
+      "title": "Цены на золото сегодня, 10 декабря 2026 года: Мировые цены на золото резко выросли после решения ФРС. - Vietnam.vn",
+      "impact": 4,
+      "contribution": 0.976,
+      "geo": "world",
+      "age_h": 13
     },
     {
       "title": "US Fed Rate Hike Impact on Gold: Prices Fall Nearly 2% as Federal Reserve Signals Two More Rate Hikes in 2027 - Kotak Neo",
       "impact": -4,
-      "contribution": -0.951,
+      "contribution": -0.933,
       "geo": "world",
-      "age_h": 6
+      "age_h": 8
+    },
+    {
+      "title": "На перевалах снег. Введено временное ограничение на перевале Тоо-Ашуу - EGOV.KG",
+      "impact": -4,
+      "contribution": -0.929,
+      "geo": "talas",
+      "age_h": 46
     },
     {
       "title": "Kyrgyzstan discusses ways to mitigate sanctions risks with UK parliamentarians - Economist.kg",
       "impact": -3,
-      "contribution": -0.896,
+      "contribution": -0.893,
       "geo": "kg",
-      "age_h": 22
+      "age_h": 24
+    },
+    {
+      "title": "The Fed повысила ставку, мировые цены на золото снизились на 1,6% - IDNFinancials",
+      "impact": -3,
+      "contribution": -0.756,
+      "geo": "world",
+      "age_h": 0
+    },
+    {
+      "title": "Central Banks Support Gold Outlook Despite 2026 Price Decline - cwibc.co.id",
+      "impact": -3,
+      "contribution": -0.742,
+      "geo": "world",
+      "age_h": 2
     },
     {
       "title": "Цены на золото сегодня, 10 декабря: резкий рост. - Vietnam.vn",
       "impact": 3,
-      "contribution": 0.74,
+      "contribution": 0.725,
       "geo": "world",
-      "age_h": 2
-    },
-    {
-      "title": "Спотовое золото упало ниже $3800 после повышения ставки ФРС — Anadolu - UA.NEWS",
-      "impact": -3,
-      "contribution": -0.738,
-      "geo": "world",
-      "age_h": 2
-    },
-    {
-      "title": "Мировые цены на золото немного выросли в преддверии решения Федеральной резервной системы по процентной ставке. - Vietnam.vn",
-      "impact": 4,
-      "contribution": 0.737,
-      "geo": "world",
-      "age_h": 32
+      "age_h": 4
     }
   ]
 }
