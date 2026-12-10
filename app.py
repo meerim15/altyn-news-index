@@ -786,8 +786,8 @@ CSS = f"""
 .gradio-container {{ font-family: {FONT} !important; max-width: 1400px !important; }}
 .header {{ background:{C['dark']}; color:#fff; padding:22px 28px; border-radius:16px;
           display:flex; justify-content:space-between; align-items:center; }}
-.header h1 {{ margin:0; font-size:26px; font-weight:700; color:#fff; }}
-.header p {{ margin:4px 0 0; color:{C['text3']}; font-size:14px; }}
+.header h1 {{ margin:0; font-size:26px; font-weight:700; color:#fff !important; }}
+.header p {{ margin:4px 0 0; color:{C['text3']} !important; font-size:14px; }}
 .header .tag {{ background:{C['yellow']}; color:{C['text']}; padding:6px 14px;
                border-radius:999px; font-weight:600; font-size:13px; }}
 .kpi-row {{ display:grid; grid-template-columns: 1.4fr repeat(5, 1fr); gap:12px; }}
@@ -890,8 +890,8 @@ def feed(dep, cat, days, min_abs, query):
 
 with gr.Blocks(title="Индекс влияния внешней среды — Альянс Алтын") as demo:
     gr.HTML(
-        '<div class="header"><div><h1>Индекс влияния внешней среды</h1>'
-        '<p>Альянс Алтын · месторождение Джеруй, Таласская область</p></div>'
+        '<div class="header"><div><h1 style="color:#fff">Индекс влияния внешней среды</h1>'
+        '<p style="color:#cbcbcb">Альянс Алтын · месторождение Джеруй, Таласская область</p></div>'
         '<span class="tag">шкала −5 … +5</span></div>'
     )
     with gr.Row():
