@@ -95,6 +95,19 @@ FEEDS = {
     "kaktus.media":   gn("site:kaktus.media", days=1),
     "akipress":       gn("site:akipress.org", days=1),
     "kabar.kg":       gn("site:kabar.kg", days=1),
+    "rss_24kg":     "https://24.kg/rss/",
+    "rss_kabar":    "https://www.kabar.kg/rss/",
+    "rss_knews":    "https://knews.kg/feed/",
+    "rss_kloop":    "https://kloop.kg/feed/",
+    "rss_vesti":    "https://vesti.kg/?format=feed&type=rss",
+    "rss_vb":       "https://www.vb.kg/?rss",
+
+        "economist.kg": gn("site:economist.kg", days=1),
+    "vb.kg":        gn("site:vb.kg", days=1),
+    "knews.kg":     gn("site:knews.kg", days=1),
+    "kloop.kg":     gn("site:kloop.kg", days=1),
+    "sputnik.kg":   gn("site:ru.sputnik.kg", days=1),
+    "azattyk":      gn("site:rus.azattyk.org", days=1),
 }
 
 COLUMNS = ["id", "source", "title", "summary", "link", "published", "collected_at"]
