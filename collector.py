@@ -101,8 +101,7 @@ FEEDS = {
     "rss_kloop":    "https://kloop.kg/feed/",
     "rss_vesti":    "https://vesti.kg/?format=feed&type=rss",
     "rss_vb":       "https://www.vb.kg/?rss",
-
-        "economist.kg": gn("site:economist.kg", days=1),
+    "economist.kg": gn("site:economist.kg", days=1),
     "vb.kg":        gn("site:vb.kg", days=1),
     "knews.kg":     gn("site:knews.kg", days=1),
     "kloop.kg":     gn("site:kloop.kg", days=1),

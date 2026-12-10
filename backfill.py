@@ -25,6 +25,13 @@ DAILY = {
     "kaktus.media": "site:kaktus.media",
     "akipress":     "site:akipress.org",
     "kabar.kg":     "site:kabar.kg",
+    "economist.kg": "site:economist.kg",
+    "vb.kg":        "site:vb.kg",
+    "knews.kg":     "site:knews.kg",
+    "kloop.kg":     "site:kloop.kg",
+    "vesti.kg":     "site:vesti.kg",
+    "sputnik.kg":   "site:ru.sputnik.kg",
+    "azattyk":      "site:rus.azattyk.org",
 }
 
 # Тематические запросы: новостей мало, поэтому берём по НЕДЕЛЕ
