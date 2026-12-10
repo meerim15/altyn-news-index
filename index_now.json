@@ -1,11 +1,10 @@
 {
   "ts": "2026-12-10T01:00:00+00:00",
-  "index": -1.14,
+  "index": -1.27,
   "news": -2.0,
-  "indicators": 0.15,
+  "indicators": -0.16,
   "indicator_parts": {
-    "gold_usd": -0.3599630507680587,
-    "usd_kgs": 1.1918282365569903,
+    "gold_usd": -0.2581955761008153,
     "weather": -0.0
   },
   "top_events": [
