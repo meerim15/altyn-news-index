@@ -1,83 +1,83 @@
 {
-  "ts": "2026-12-10T06:00:00+00:00",
-  "index": -0.28,
-  "news": -0.39,
-  "indicators": -0.11,
+  "ts": "2026-12-10T09:00:00+00:00",
+  "index": -0.24,
+  "news": -0.42,
+  "indicators": 0.03,
   "indicator_parts": {
-    "gold_usd": -0.24075809137037915,
+    "gold_usd": 0.05667934744397549,
     "usd_kgs": 4.062565670440823e-14,
     "weather": -0.0
   },
   "top_events": [
     {
+      "title": "На перевале Тоо-Ашуу идет снег, дорожники обрабатывают трассу от гололеда - Кабар",
+      "impact": -2,
+      "contribution": -1.455,
+      "geo": "talas",
+      "age_h": 3
+    },
+    {
+      "title": "Движение через Тоо-Ашуу не ограничено, несмотря на снегопад — Минтранс - Economist.kg",
+      "impact": -2,
+      "contribution": -1.45,
+      "geo": "talas",
+      "age_h": 1
+    },
+    {
       "title": "После решения Федеральной резервной системы по процентным ставкам мировые цены на золото достигли трехнедельного максимума. - Vietnam.vn",
       "impact": 5,
-      "contribution": 1.206,
+      "contribution": 1.172,
       "geo": "world",
-      "age_h": 5
+      "age_h": 8
     },
     {
       "title": "На перевалах снег. Введено временное ограничение на перевале Тоо-Ашуу - EGOV.KG",
       "impact": -4,
-      "contribution": -1.104,
+      "contribution": -1.013,
       "geo": "talas",
-      "age_h": 40
+      "age_h": 43
     },
     {
       "title": "Цены на золото сегодня, 10 декабря 2026 года: Мировые цены на золото резко выросли после решения ФРС. - Vietnam.vn",
       "impact": 4,
-      "contribution": 1.034,
+      "contribution": 1.004,
       "geo": "world",
-      "age_h": 7
+      "age_h": 10
     },
     {
       "title": "US Fed Rate Hike Impact on Gold: Prices Fall Nearly 2% as Federal Reserve Signals Two More Rate Hikes in 2027 - Kotak Neo",
       "impact": -4,
-      "contribution": -0.988,
+      "contribution": -0.96,
       "geo": "world",
-      "age_h": 2
+      "age_h": 5
     },
     {
       "title": "Kyrgyzstan discusses ways to mitigate sanctions risks with UK parliamentarians - Economist.kg",
       "impact": -3,
-      "contribution": -0.904,
-      "geo": "kg",
-      "age_h": 18
-    },
-    {
-      "title": "Отключения света в Бишкеке и Кыргызстане — график на сегодня - Economist.kg",
-      "impact": -3,
-      "contribution": -0.797,
-      "geo": "kg",
-      "age_h": 23
-    },
-    {
-      "title": "Жапаров попросил граждан Кыргызстана потерпеть отключения электроэнергии еще два года - Repost.uz",
-      "impact": -4,
-      "contribution": -0.795,
+      "contribution": -0.898,
       "geo": "kg",
       "age_h": 21
     },
     {
       "title": "Мировые цены на золото немного выросли в преддверии решения Федеральной резервной системы по процентной ставке. - Vietnam.vn",
       "impact": 4,
-      "contribution": 0.766,
+      "contribution": 0.745,
       "geo": "world",
-      "age_h": 28
+      "age_h": 31
+    },
+    {
+      "title": "Gold Prices Fall Nearly 2% After US Fed Rate Hike: What It Means for Gold Buyers in India - LiveChennai",
+      "impact": -3,
+      "contribution": -0.735,
+      "geo": "world",
+      "age_h": 3
     },
     {
       "title": "Мировые цены на золото упали с трехнедельного максимума, в то время как внутренние цены незначительно выросли. - Vietnam.vn",
       "impact": 3,
-      "contribution": 0.754,
+      "contribution": 0.732,
       "geo": "world",
-      "age_h": 0
-    },
-    {
-      "title": "Цены на золото сегодня (9 декабря): мировые цены на золото резко выросли, а цены на золото на бирже SJC продолжают падать. - Vietnam.vn",
-      "impact": 4,
-      "contribution": 0.751,
-      "geo": "world",
-      "age_h": 31
+      "age_h": 3
     }
   ]
 }
