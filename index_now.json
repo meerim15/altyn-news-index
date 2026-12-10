@@ -1,83 +1,83 @@
 {
-  "ts": "2026-12-09T23:00:00+00:00",
-  "index": 0.19,
-  "news": -0.33,
-  "indicators": 0.96,
+  "ts": "2026-12-10T01:00:00+00:00",
+  "index": -1.14,
+  "news": -2.0,
+  "indicators": 0.15,
   "indicator_parts": {
-    "gold_usd": 1.386883559153802,
-    "usd_kgs": 1.1858541225631423,
+    "gold_usd": -0.3599630507680587,
+    "usd_kgs": 1.1918282365569903,
     "weather": -0.0
   },
   "top_events": [
     {
+      "title": "Из-за гибели сотрудников «Тазалык» депутат потребовал заменить людей спецтехникой",
+      "impact": -5,
+      "contribution": -1.111,
+      "geo": "kg",
+      "age_h": 17
+    },
+    {
+      "title": "Цены на золото сегодня, 10 декабря 2026 года: Мировые цены на золото резко выросли после решения ФРС. - Vietnam.vn",
+      "impact": 4,
+      "contribution": 1.038,
+      "geo": "world",
+      "age_h": 2
+    },
+    {
       "title": "Отключения света в Бишкеке и Кыргызстане — график на сегодня - Economist.kg",
       "impact": -3,
-      "contribution": -0.976,
+      "contribution": -0.921,
       "geo": "kg",
-      "age_h": 16
+      "age_h": 18
     },
     {
       "title": "Жапаров попросил граждан Кыргызстана потерпеть отключения электроэнергии еще два года - Repost.uz",
       "impact": -4,
-      "contribution": -0.973,
+      "contribution": -0.918,
       "geo": "kg",
-      "age_h": 14
+      "age_h": 16
     },
     {
       "title": "График отключения электроэнергии в Чуйской и Иссык-Кульской области на 9 декабря - Tazabek.KG",
       "impact": -3,
-      "contribution": -0.892,
+      "contribution": -0.842,
       "geo": "kg",
-      "age_h": 21
+      "age_h": 23
+    },
+    {
+      "title": "Сегодняшняя цена на золото (10 декабря): цена на золото в SJC резко упала, золотые кольца потеряли 2 миллиона VND. - Vietnam.vn",
+      "impact": -3,
+      "contribution": -0.745,
+      "geo": "world",
+      "age_h": 2
     },
     {
       "title": "ФРС повысила ставку вопреки требованиям Трампа — биткоин и золото подешевели - BeInCrypto",
       "impact": -3,
-      "contribution": -0.728,
+      "contribution": -0.714,
       "geo": "world",
-      "age_h": 4
+      "age_h": 6
+    },
+    {
+      "title": "Президент призвал потерпеть одну-две зимы с дефицитом электроэнергии",
+      "impact": -3,
+      "contribution": -0.706,
+      "geo": "kg",
+      "age_h": 15
     },
     {
       "title": "How to invest in gold after 30% drop in 2026? Simon Popple explains on 'Zero Sum' - Invezz",
       "impact": -3,
-      "contribution": -0.696,
+      "contribution": -0.683,
       "geo": "world",
-      "age_h": 9
+      "age_h": 11
     },
     {
       "title": "Gold, silver at three-week highs ahead of US Fed interest rate decision - The Financial Express",
       "impact": 3,
-      "contribution": 0.52,
+      "contribution": 0.51,
       "geo": "world",
-      "age_h": 39
-    },
-    {
-      "title": "Fed Dashes Hopes Of Gold Rally After Signaling More Interest Rate Hikes - Forbes",
-      "impact": 2,
-      "contribution": 0.49,
-      "geo": "world",
-      "age_h": 3
-    },
-    {
-      "title": "В Казахстане заблокировали свыше 118 млн кибератак - CentralAsia.media",
-      "impact": -2,
-      "contribution": -0.485,
-      "geo": "region",
-      "age_h": 3
-    },
-    {
-      "title": "Why Gold Could Rally Even If Fed Hikes Interest Rates - Yahoo! Finance Canada",
-      "impact": 2,
-      "contribution": 0.47,
-      "geo": "world",
-      "age_h": 7
-    },
-    {
-      "title": "Fed Could Trigger Gold Price Rally Even If Interest Rates Rise, Analysts Say - Forbes",
-      "impact": 2,
-      "contribution": 0.47,
-      "geo": "world",
-      "age_h": 7
+      "age_h": 41
     }
   ]
 }
