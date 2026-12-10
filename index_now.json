@@ -1,10 +1,10 @@
 {
-  "ts": "2026-12-10T05:00:00+00:00",
-  "index": -0.31,
-  "news": -0.4,
-  "indicators": -0.17,
+  "ts": "2026-12-10T06:00:00+00:00",
+  "index": -0.28,
+  "news": -0.39,
+  "indicators": -0.11,
   "indicator_parts": {
-    "gold_usd": -0.371727487945804,
+    "gold_usd": -0.24075809137037915,
     "usd_kgs": 4.062565670440823e-14,
     "weather": -0.0
   },
@@ -12,72 +12,72 @@
     {
       "title": "После решения Федеральной резервной системы по процентным ставкам мировые цены на золото достигли трехнедельного максимума. - Vietnam.vn",
       "impact": 5,
-      "contribution": 1.218,
+      "contribution": 1.206,
       "geo": "world",
-      "age_h": 4
+      "age_h": 5
     },
     {
       "title": "На перевалах снег. Введено временное ограничение на перевале Тоо-Ашуу - EGOV.KG",
       "impact": -4,
-      "contribution": -1.137,
+      "contribution": -1.104,
       "geo": "talas",
-      "age_h": 39
+      "age_h": 40
     },
     {
       "title": "Цены на золото сегодня, 10 декабря 2026 года: Мировые цены на золото резко выросли после решения ФРС. - Vietnam.vn",
       "impact": 4,
-      "contribution": 1.044,
+      "contribution": 1.034,
       "geo": "world",
-      "age_h": 6
+      "age_h": 7
     },
     {
       "title": "US Fed Rate Hike Impact on Gold: Prices Fall Nearly 2% as Federal Reserve Signals Two More Rate Hikes in 2027 - Kotak Neo",
       "impact": -4,
-      "contribution": -0.998,
+      "contribution": -0.988,
       "geo": "world",
-      "age_h": 1
+      "age_h": 2
+    },
+    {
+      "title": "Kyrgyzstan discusses ways to mitigate sanctions risks with UK parliamentarians - Economist.kg",
+      "impact": -3,
+      "contribution": -0.904,
+      "geo": "kg",
+      "age_h": 18
     },
     {
       "title": "Отключения света в Бишкеке и Кыргызстане — график на сегодня - Economist.kg",
       "impact": -3,
-      "contribution": -0.821,
+      "contribution": -0.797,
       "geo": "kg",
-      "age_h": 22
+      "age_h": 23
     },
     {
       "title": "Жапаров попросил граждан Кыргызстана потерпеть отключения электроэнергии еще два года - Repost.uz",
       "impact": -4,
-      "contribution": -0.818,
+      "contribution": -0.795,
       "geo": "kg",
-      "age_h": 20
+      "age_h": 21
     },
     {
       "title": "Мировые цены на золото немного выросли в преддверии решения Федеральной резервной системы по процентной ставке. - Vietnam.vn",
       "impact": 4,
-      "contribution": 0.774,
+      "contribution": 0.766,
       "geo": "world",
-      "age_h": 27
+      "age_h": 28
+    },
+    {
+      "title": "Мировые цены на золото упали с трехнедельного максимума, в то время как внутренние цены незначительно выросли. - Vietnam.vn",
+      "impact": 3,
+      "contribution": 0.754,
+      "geo": "world",
+      "age_h": 0
     },
     {
       "title": "Цены на золото сегодня (9 декабря): мировые цены на золото резко выросли, а цены на золото на бирже SJC продолжают падать. - Vietnam.vn",
       "impact": 4,
-      "contribution": 0.759,
+      "contribution": 0.751,
       "geo": "world",
-      "age_h": 30
-    },
-    {
-      "title": "Сегодняшняя цена на золото (10 декабря): цена на золото в SJC резко упала, золотые кольца потеряли 2 миллиона VND. - Vietnam.vn",
-      "impact": -3,
-      "contribution": -0.717,
-      "geo": "world",
-      "age_h": 6
-    },
-    {
-      "title": "Золотой слиток весом в одну унцию подорожал в Кыргызстане на 385 сомов за сутки - Акчабар",
-      "impact": 2,
-      "contribution": 0.691,
-      "geo": "kg",
-      "age_h": 25
+      "age_h": 31
     }
   ]
 }
