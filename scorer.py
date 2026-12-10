@@ -277,6 +277,8 @@ _sentiment_en = None
 _embedder = None
 _dept_vectors = None
 _models_tried = False
+MODEL_ERRORS = []  # почему модели не загрузились (показывается на экране)
+# Модели всегда считают на процессоре: на ZeroGPU видеокарта доступна только внутри @spaces.GPU
 
 
 def load_models():
@@ -287,24 +289,27 @@ def load_models():
     _models_tried = True
     try:
         from transformers import pipeline
-        _sentiment = pipeline("text-classification", model=SENTIMENT_MODEL, top_k=None)
+        _sentiment = pipeline("text-classification", model=SENTIMENT_MODEL, top_k=None, device="cpu")
         print("[model] русская тональность загружена")
     except Exception as e:
+        MODEL_ERRORS.append(f"тональность (рус): {type(e).__name__}: {e}")
         print(f"[model] русская тональность недоступна, только правила: {e}")
     try:
         from transformers import pipeline
-        _sentiment_en = pipeline("text-classification", model=EN_SENTIMENT_MODEL, top_k=None)
+        _sentiment_en = pipeline("text-classification", model=EN_SENTIMENT_MODEL, top_k=None, device="cpu")
         print("[model] английская тональность загружена")
     except Exception as e:
+        MODEL_ERRORS.append(f"тональность (англ): {type(e).__name__}: {e}")
         print(f"[model] английская тональность недоступна: {e}")
     try:
         from sentence_transformers import SentenceTransformer
-        _embedder = SentenceTransformer(EMBED_MODEL)
+        _embedder = SentenceTransformer(EMBED_MODEL, device="cpu")
         names = list(DEPT_DESCRIPTIONS)
         _dept_vectors = (names, _embedder.encode(list(DEPT_DESCRIPTIONS.values()),
                                                  normalize_embeddings=True))
         print("[model] эмбеддинги загружены")
     except Exception as e:
+        MODEL_ERRORS.append(f"эмбеддинги: {type(e).__name__}: {e}")
         print(f"[model] эмбеддинги недоступны: {e}")
 
 

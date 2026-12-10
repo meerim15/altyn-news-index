@@ -599,8 +599,14 @@ def try_news(text: str):
                    1: "слабое", 0: "без явного"}[abs(imp)] + " влияние на компанию"
     src = {"rule": "правила (ключевые фразы)", "model": "модель тональности Hugging Face",
            "none": "знак не определён"}.get(r.get("sign_source", ""), "правила")
-    model = ("модели Hugging Face участвовали в оценке" if r.get("model_used")
-             else "модели не подключены — оценка только по правилам")
+    if r.get("model_used"):
+        model = "модели Hugging Face участвовали в оценке"
+    elif scorer_mod._models_tried and not scorer_mod.MODEL_ERRORS and scorer_mod._sentiment is None:
+        model = "модели ещё загружаются — пока оценка только по правилам"
+    else:
+        model = "модели не подключены — оценка только по правилам"
+        if scorer_mod.MODEL_ERRORS:
+            model += " (" + html.escape("; ".join(scorer_mod.MODEL_ERRORS)[:300]) + ")"
     deps = "".join(f"<li>{html.escape(x)}</li>" for x in str(r["departments"]).split("; ") if x) or "<li>—</li>"
     card = (f'<div class="sum-top"><div class="big" style="border-color:{color};background:{color}0f">'
             f'<div class="big-v" style="color:{color}">{imp:+d}</div>'
