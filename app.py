@@ -1,28 +1,45 @@
+"""
+Дашборд «Индекс влияния внешней среды» — «Альянс Алтын».
 
- 
+Данные берутся из репозитория GitHub (их туда каждые 15 минут кладёт робот).
+Если GitHub недоступен, используются локальные файлы рядом с app.py.
+
+Вкладки: Главное (вывод для руководителя), Индекс, Лента новостей, Подразделения,
+Индикаторы, Проверить новость (наша модель), Статистика кейса, Как это работает, Методика.
+
+Запуск у себя:
+    pip install -r requirements-app.txt
+    python app.py           -> откроется http://127.0.0.1:7860
+
+Hugging Face Space: app.py + build_index.py + dedup.py + scorer.py + requirements.txt
+(это requirements-app.txt под именем requirements.txt).
+"""
+
 import html
 import io
 import json
 import os
 import time
 from datetime import datetime, timezone
- 
+
 import gradio as gr
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
 import requests
- 
+
 import build_index as bi
+import scorer as scorer_mod
 from scorer import CATEGORIES, DEPARTMENTS
- 
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_RAW = os.environ.get(
     "DATA_URL", "https://raw.githubusercontent.com/meerim15/altyn-news-index/main"
 )
 FILES = ["scored.csv", "index_history.csv", "indicators.csv", "index_now.json", "forecast.json"]
+OPTIONAL = ["metrics.json"]  # появится после ручной разметки
 CACHE_TTL = 600  # секунд: чаще 10 минут на GitHub не ходим
- 
+
 # ---------- Дизайн-система компании (цвета и шрифт с alliance-altyn.kg) ----------
 C = {
     "yellow": "#fcb018",     # button-primary
@@ -39,7 +56,7 @@ C = {
     "light_yellow": "#ffecc5",
 }
 FONT = "Onest, sans-serif"
- 
+
 CAT_RU = {
     "economic": "Экономический",
     "political": "Политический",
@@ -48,23 +65,23 @@ CAT_RU = {
     "natural": "Природный",
 }
 GEO_RU = {"talas": "Талас", "kg": "Кыргызстан", "region": "Регион", "world": "Мир"}
- 
+
 # ---------- Загрузка данных ----------
- 
+
 _cache = {"t": 0, "data": None, "source": ""}
- 
- 
+
+
 def _read(name: str, raw: bytes):
     if name.endswith(".json"):
         return json.loads(raw.decode("utf-8"))
     return pd.read_csv(io.BytesIO(raw), dtype=str).fillna("")
- 
- 
+
+
 def load_data(force: bool = False):
     """Сначала GitHub, при ошибке — локальные файлы. Результат кешируется."""
     if not force and _cache["data"] is not None and time.time() - _cache["t"] < CACHE_TTL:
         return _cache["data"], _cache["source"]
- 
+
     data, from_github = {}, True
     for name in FILES:
         try:
@@ -81,40 +98,56 @@ def load_data(force: bool = False):
                 data[name] = _cache["data"][name]  # последняя удачная загрузка
             else:
                 data[name] = {} if name.endswith(".json") else pd.DataFrame()
- 
+
+    for name in OPTIONAL:
+        try:
+            r = requests.get(f"{REPO_RAW}/{name}", timeout=10)
+            data[name] = r.json() if r.ok else {}
+        except Exception:
+            path = os.path.join(HERE, name)
+            data[name] = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
+
     source = "GitHub" if from_github else "локальная копия (GitHub недоступен)"
     _cache.update(t=time.time(), data=data, source=source)
     return data, source
- 
- 
+
+
 # ---------- Расчёты ----------
- 
- 
+
+
+ZONES = [  # (нижняя граница, название, цвет, что значит для бизнеса)
+    (1.0, "Благоприятно", C["green"], "внешняя среда работает на компанию"),
+    (-1.0, "Нейтрально", C["text2"], "существенных внешних рисков нет"),
+    (-2.5, "Требует внимания", C["orange"], "профильным службам стоит посмотреть главные события"),
+    (-99, "Риск", C["red"], "нужна реакция руководства"),
+]
+
+
+def zone(v: float):
+    for lo, name, color, meaning in ZONES:
+        if v >= lo:
+            return name, color, meaning
+    return ZONES[-1][1:]
+
+
 def level(v: float):
     """Словесная оценка значения индекса и его цвет."""
-    if v <= -3:
-        return "Высокий риск", C["red"]
-    if v <= -1:
-        return "Повышенный риск", C["orange"]
-    if v < 1:
-        return "Нейтрально", C["text2"]
-    if v < 3:
-        return "Благоприятно", C["green"]
-    return "Очень благоприятно", C["green"]
- 
- 
+    name, color, _ = zone(v)
+    return name, color
+
+
 def prepared_news(scored: pd.DataFrame) -> pd.DataFrame:
     if scored.empty:
         return scored
     return bi.prepare(scored)
- 
- 
+
+
 def contributions(df: pd.DataFrame):
     now = pd.Timestamp.now(tz="UTC").floor("h")
     score, d = bi.news_score(df, now)
     return score, d
- 
- 
+
+
 def department_table(df: pd.DataFrame) -> pd.DataFrame:
     """Индекс по каждому подразделению: та же формула, только по его новостям."""
     now = pd.Timestamp.now(tz="UTC").floor("h")
@@ -128,10 +161,10 @@ def department_table(df: pd.DataFrame) -> pd.DataFrame:
         rows.append({"Подразделение": dep, "Индекс": round(score, 2),
                      "Событий за 30 дней": len(d), "Главное событие": top})
     return pd.DataFrame(rows).sort_values("Индекс").reset_index(drop=True)
- 
- 
+
+
 # ---------- Графики ----------
- 
+
 LAYOUT = dict(
     font=dict(family=FONT, color=C["text"], size=13),
     paper_bgcolor="white",
@@ -139,8 +172,8 @@ LAYOUT = dict(
     margin=dict(l=10, r=10, t=40, b=10),
     hoverlabel=dict(font_family=FONT),
 )
- 
- 
+
+
 def fig_history(hist: pd.DataFrame):
     fig = go.Figure()
     if hist.empty:
@@ -164,8 +197,8 @@ def fig_history(hist: pd.DataFrame):
                       xaxis=dict(gridcolor=C["border"]),
                       legend=dict(orientation="h", y=-0.15), height=420)
     return fig
- 
- 
+
+
 def fig_contrib(d: pd.DataFrame, n: int = 12):
     fig = go.Figure()
     if d is None or d.empty:
@@ -184,8 +217,8 @@ def fig_contrib(d: pd.DataFrame, n: int = 12):
                       height=max(360, 34 * len(top)), xaxis=dict(gridcolor=C["border"]),
                       yaxis=dict(automargin=True))
     return fig
- 
- 
+
+
 def fig_departments(t: pd.DataFrame):
     fig = go.Figure()
     if t.empty:
@@ -199,8 +232,8 @@ def fig_departments(t: pd.DataFrame):
                       xaxis=dict(range=[-5.5, 5.5], gridcolor=C["border"]),
                       yaxis=dict(automargin=True))
     return fig
- 
- 
+
+
 def fig_indicators(ind: pd.DataFrame):
     from plotly.subplots import make_subplots
     fig = make_subplots(rows=3, cols=1, shared_xaxes=True, vertical_spacing=0.08,
@@ -219,8 +252,8 @@ def fig_indicators(ind: pd.DataFrame):
     fig.update_xaxes(gridcolor=C["border"])
     fig.update_yaxes(gridcolor=C["border"])
     return fig
- 
- 
+
+
 def fig_forecast(fc: dict):
     """История индекса по дням и прогноз на 14 дней с 80% интервалом."""
     fig = go.Figure()
@@ -350,8 +383,8 @@ def score_one(text: str):
 
 
 # ---------- HTML-блоки ----------
- 
- 
+
+
 def kpi_html(now_json: dict, ind: pd.DataFrame, scored: pd.DataFrame, source: str) -> str:
     v = float(now_json.get("index", 0) or 0)
     news = float(now_json.get("news", 0) or 0)
@@ -362,25 +395,25 @@ def kpi_html(now_json: dict, ind: pd.DataFrame, scored: pd.DataFrame, source: st
         ts = pd.Timestamp(ts).tz_convert("Asia/Bishkek").strftime("%d.%m.%Y %H:%M")
     except Exception:
         pass
- 
+
     gold = usd = "—"
     if not ind.empty:
         g = pd.to_numeric(ind["gold_usd"], errors="coerce").dropna()
         u = pd.to_numeric(ind["usd_kgs"], errors="coerce").dropna()
         gold = f"{g.iloc[-1]:,.0f}".replace(",", " ") if len(g) else "—"
         usd = f"{u.iloc[-1]:.2f}" if len(u) else "—"
- 
+
     day = 0
     if not scored.empty:
         t = pd.to_datetime(scored["published"], utc=True, errors="coerce")
         rel = scored["relevant"].astype(str) == "True"
         day = int(((datetime.now(timezone.utc) - t).dt.total_seconds() < 86400)[rel].sum())
- 
+
     def card(title, value, sub="", accent=False):
         cls = "kpi kpi-main" if accent else "kpi"
         return (f'<div class="{cls}"><div class="kpi-t">{title}</div>'
                 f'<div class="kpi-v">{value}</div><div class="kpi-s">{sub}</div></div>')
- 
+
     main = (f'<div class="kpi kpi-main" style="border-color:{color}">'
             f'<div class="kpi-t">Индекс сейчас</div>'
             f'<div class="kpi-v" style="color:{color}">{v:+.2f}</div>'
@@ -394,11 +427,11 @@ def kpi_html(now_json: dict, ind: pd.DataFrame, scored: pd.DataFrame, source: st
         + card("Новостей о компании", str(day), "за 24 часа")
         + f'</div><div class="meta">Обновлено: {ts} · Источник данных: {source}</div>'
     )
- 
- 
+
+
 # ---------- Лента новостей ----------
- 
- 
+
+
 def news_feed(scored: pd.DataFrame, dep: str, cat: str, days: int, min_abs: int, query: str):
     if scored.empty:
         return '<div class="meta">Нет данных.</div>'
@@ -416,13 +449,13 @@ def news_feed(scored: pd.DataFrame, dep: str, cat: str, days: int, min_abs: int,
         d = d[d["title"].str.contains(query, case=False, regex=False)]
     d = d.sort_values(["impact_n", "t"], key=lambda s: s.abs() if s.name == "impact_n" else s,
                       ascending=[False, False]).head(300)
- 
+
     if d.empty:
         return '<div class="meta">Нет новостей под выбранные фильтры.</div>'
- 
+
     def esc(x):
         return html.escape(str(x))
- 
+
     rows = []
     for _, r in d.iterrows():
         v = int(r["impact_n"])
@@ -439,48 +472,315 @@ def news_feed(scored: pd.DataFrame, dep: str, cat: str, days: int, min_abs: int,
             '<thead><tr><th>Влияние</th><th>Дата</th><th>Новость и объяснение</th>'
             '<th>Подразделения</th><th>География</th></tr></thead><tbody>'
             + "".join(rows) + "</tbody></table>")
- 
- 
+
+
+# ---------- Главное (для руководителя) ----------
+
+DEP_SHORT = {
+    "Рудник (карьер и подземная добыча)": "Рудник",
+    "Золотоизвлекательная фабрика (ЗИФ)": "ЗИФ",
+    "Связи с государством и общественностью (GR и PR)": "GR и PR",
+    "Вахтовый посёлок и административно-хозяйственная часть": "Вахтовый посёлок",
+    "Управление дата-аналитики, инноваций и методологии": "Дата-аналитика",
+    "Охрана труда и промышленная безопасность": "Охрана труда",
+    "Дирекция по техническому состоянию активов": "Техсостояние активов",
+}
+
+
+def change(hist: pd.DataFrame, hours: int):
+    if hist is None or hist.empty:
+        return None
+    h = hist.copy()
+    h["ts"] = pd.to_datetime(h["ts"], utc=True)
+    h["index"] = pd.to_numeric(h["index"], errors="coerce")
+    last = h.iloc[-1]
+    old = h[h["ts"] <= last["ts"] - pd.Timedelta(hours=hours)]
+    return None if old.empty else float(last["index"] - old.iloc[-1]["index"])
+
+
+def _arrow(x):
+    if x is None:
+        return '<span class="chg">нет данных</span>'
+    col = C["green"] if x > 0.05 else C["red"] if x < -0.05 else C["text2"]
+    sign = "▲" if x > 0.05 else "▼" if x < -0.05 else "●"
+    return f'<span class="chg" style="color:{col}">{sign} {x:+.2f}</span>'
+
+
+def _event_card(r, kind):
+    col = C["red"] if kind == "risk" else C["green"]
+    deps = ", ".join(DEP_SHORT.get(x, x) for x in str(r.get("departments", "")).split("; ") if x)
+    when = f'{int(r["age_h"])} ч назад' if pd.notna(r.get("age_h")) else ""
+    return (f'<div class="ev" style="border-left-color:{col}">'
+            f'<div class="ev-h"><b style="color:{col}">{int(r["impact"]):+d}</b> · {html.escape(str(r["title"]))}</div>'
+            f'<div class="ev-s">{CAT_RU.get(r.get("cat"), "")} · {GEO_RU.get(r.get("geo"), "")} · {when}'
+            f'{(" · затронуты: " + html.escape(deps)) if deps else ""}</div></div>')
+
+
+def summary_html(now_json: dict, hist: pd.DataFrame, d: pd.DataFrame, deps: pd.DataFrame) -> str:
+    v = float(now_json.get("index", 0) or 0)
+    name, color, meaning = zone(v)
+    d_day, d_week = change(hist, 24), change(hist, 24 * 7)
+
+    risks = d[d["contribution"] < 0].sort_values("contribution").head(3) if len(d) else d
+    opps = d[d["contribution"] > 0].sort_values("contribution", ascending=False).head(3) if len(d) else d
+
+    # короткий вывод обычными словами
+    parts = [f"Индекс внешней среды сейчас <b>{v:+.1f}</b> из диапазона от −5 до +5 — "
+             f"<b style='color:{color}'>{name.lower()}</b>: {meaning}."]
+    if len(risks):
+        parts.append(f"Сильнее всего индекс тянет вниз: «{html.escape(risks.iloc[0]['title'][:110])}».")
+    if len(opps):
+        parts.append(f"Поддерживает: «{html.escape(opps.iloc[0]['title'][:110])}».")
+    if d_week is not None:
+        trend = "улучшилась" if d_week > 0.1 else "ухудшилась" if d_week < -0.1 else "почти не изменилась"
+        parts.append(f"За неделю обстановка {trend} ({d_week:+.2f}).")
+    attention = deps[deps["Индекс"] <= -1].head(5) if len(deps) else deps
+    if len(attention):
+        names = ", ".join(DEP_SHORT.get(x, x) for x in attention["Подразделение"])
+        parts.append(f"Внимание подразделениям: {html.escape(names)}.")
+
+    big = (f'<div class="big" style="border-color:{color};background:{color}0f">'
+           f'<div class="big-v" style="color:{color}">{v:+.1f}</div>'
+           f'<div class="big-n" style="color:{color}">{name}</div>'
+           f'<div class="big-m">{meaning}</div>'
+           f'<div class="big-c">за сутки {_arrow(d_day)} &nbsp; за неделю {_arrow(d_week)}</div></div>')
+    scale = "".join(f'<span style="background:{c}">{n}</span>' for _, n, c, _ in reversed(ZONES))
+
+    risk_html = "".join(_event_card(r, "risk") for _, r in risks.iterrows()) or '<div class="meta">Значимых рисков нет.</div>'
+    opp_html = "".join(_event_card(r, "opp") for _, r in opps.iterrows()) or '<div class="meta">Значимых возможностей нет.</div>'
+
+    dep_rows = ""
+    for _, r in attention.iterrows():
+        col = level(r["Индекс"])[1]
+        dep_rows += (f'<tr><td>{html.escape(r["Подразделение"])}</td>'
+                     f'<td style="color:{col};font-weight:700">{r["Индекс"]:+.1f}</td>'
+                     f'<td class="ev-s">{html.escape(str(r["Главное событие"])[:120])}</td></tr>')
+    dep_html = (f'<table class="feed"><thead><tr><th>Подразделение</th><th>Индекс</th>'
+                f'<th>Почему</th></tr></thead><tbody>{dep_rows}</tbody></table>'
+                if dep_rows else '<div class="meta">Ни у одного подразделения индекс не ниже −1.</div>')
+
+    return (f'<div class="sum-top">{big}<div class="sum-txt"><h3>Вывод на сегодня</h3>'
+            f'<p>{" ".join(parts)}</p><div class="scale">{scale}</div>'
+            f'<div class="meta">Шкала: ниже −2,5 риск · от −2,5 до −1 требует внимания · '
+            f'от −1 до +1 нейтрально · выше +1 благоприятно</div></div></div>'
+            f'<div class="two"><div><h3>Главные риски</h3>{risk_html}</div>'
+            f'<div><h3>Главные возможности</h3>{opp_html}</div></div>'
+            f'<h3>Кому обратить внимание</h3>{dep_html}')
+
+
+# ---------- Проверить новость (модель) ----------
+
+EXAMPLES = [
+    "Перевал Тоо-Ашуу закрыт из-за снегопада и лавинной опасности",
+    "Цена золота обновила исторический максимум на фоне снижения ставки ФРС",
+    "Жители Таласской области вышли на митинг против работы рудника",
+    "Нацбанк повысил учетную ставку, курс доллара вырос",
+    "На месторождении Джеруй завершён плановый ремонт оборудования ЗИФ",
+    "Сборная Кыргызстана завоевала золотую медаль на чемпионате Азии",
+]
+
+
+def try_news(text: str):
+    text = (text or "").strip()
+    if not text:
+        return '<div class="meta">Вставьте заголовок или короткий текст новости.</div>', go.Figure()
+    try:
+        r = scorer_mod.score_news(text)
+    except Exception as e:
+        return f'<div class="meta">Оценка недоступна: {html.escape(str(e))}</div>', go.Figure()
+
+    imp = int(r["impact"])
+    if not r["relevant"]:
+        name, color, meaning = "Не касается компании", C["text2"], "система не нашла связи с рисками «Альянс Алтын»"
+    else:
+        color = C["green"] if imp > 0 else C["red"] if imp < 0 else C["text2"]
+        name = "Возможность" if imp > 0 else "Риск" if imp < 0 else "Нейтрально"
+        meaning = {5: "очень сильное", 4: "сильное", 3: "заметное", 2: "умеренное",
+                   1: "слабое", 0: "без явного"}[abs(imp)] + " влияние на компанию"
+    src = {"rule": "правила (ключевые фразы)", "model": "модель тональности Hugging Face",
+           "none": "знак не определён"}.get(r.get("sign_source", ""), "правила")
+    model = ("модели Hugging Face участвовали в оценке" if r.get("model_used")
+             else "модели не подключены — оценка только по правилам")
+    deps = "".join(f"<li>{html.escape(x)}</li>" for x in str(r["departments"]).split("; ") if x) or "<li>—</li>"
+    card = (f'<div class="sum-top"><div class="big" style="border-color:{color};background:{color}0f">'
+            f'<div class="big-v" style="color:{color}">{imp:+d}</div>'
+            f'<div class="big-n" style="color:{color}">{name}</div>'
+            f'<div class="big-m">{meaning}</div></div>'
+            f'<div class="sum-txt"><h3>Почему так</h3><p>{html.escape(r["explanation"])}</p>'
+            f'<p class="meta">Тон: {r["tone"]} · география: {GEO_RU.get(r.get("geo"), "—")} · '
+            f'знак решили: {src} · {model}</p>'
+            f'<h3>Каких подразделений касается</h3><ul class="deps">{deps}</ul></div></div>')
+
+    fig = go.Figure(go.Bar(x=[CAT_RU[c] for c in CATEGORIES], y=[r[c] for c in CATEGORIES],
+                           marker_color=[C["orange"] if r[c] >= 3 else C["yellow"] for c in CATEGORIES],
+                           text=[r[c] for c in CATEGORIES], textposition="outside"))
+    fig.update_layout(**LAYOUT, title="Сила по категориям риска (0 — нет, 5 — очень сильно)",
+                      yaxis=dict(range=[0, 5.5], gridcolor=C["border"]), height=320)
+    return card, fig
+
+
+# ---------- Статистика кейса ----------
+
+
+def stats_html(scored: pd.DataFrame, now_json: dict) -> str:
+    if scored.empty:
+        return '<div class="meta">Нет данных.</div>'
+    s = scored.copy()
+    s["t"] = pd.to_datetime(s["published"], utc=True, errors="coerce")
+    rel = s[s["relevant"].astype(str) == "True"]
+    imp = pd.to_numeric(rel["impact"], errors="coerce").fillna(0)
+    pubs = s["publisher"].replace("", np.nan).dropna().nunique() if "publisher" in s else 0
+    since = s["t"].dropna()
+    since = since[since > pd.Timestamp("2026-01-01", tz="UTC")]
+    days = max(1, (since.max() - since.min()).days) if len(since) else 0
+    last7 = s[s["t"] >= pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=7)]
+
+    def card(v, t, sub):
+        return f'<div class="kpi"><div class="kpi-t">{t}</div><div class="kpi-v">{v}</div><div class="kpi-s">{sub}</div></div>'
+
+    sp = lambda n: f"{n:,}".replace(",", " ")
+    cards = (card(sp(len(s)), "Новостей собрано", "всего в базе")
+             + card(sp(len(rel)), "Касаются компании", f"{len(rel) / len(s):.0%} от всех")
+             + card(sp(int((imp != 0).sum())), "Влияют на индекс", "оценка не 0")
+             + card(sp(int((imp <= -3).sum())), "Сильных рисков", "оценка −3 и ниже")
+             + card(sp(int((imp >= 3).sum())), "Сильных возможностей", "оценка +3 и выше")
+             + card(sp(pubs), "Изданий", f"{s['source'].nunique()} поисковых лент")
+             + card(sp(len(last7)), "Новостей за 7 дней", f"≈{len(last7) // 7} в день")
+             + card("96", "Обновлений в сутки", "автоматически, каждые 15 мин"))
+    return f'<div class="kpi-grid">{cards}</div>'
+
+
+def fig_daily(scored: pd.DataFrame):
+    s = scored.copy()
+    s["t"] = pd.to_datetime(s["published"], utc=True, errors="coerce").dt.tz_convert("Asia/Bishkek")
+    s = s[s["t"] >= pd.Timestamp.now(tz="Asia/Bishkek") - pd.Timedelta(days=30)]
+    s["day"] = s["t"].dt.date
+    s["rel"] = s["relevant"].astype(str) == "True"
+    g = s.groupby("day").agg(all=("id", "count"), rel=("rel", "sum")).reset_index()
+    fig = go.Figure()
+    fig.add_trace(go.Bar(x=g["day"], y=g["all"] - g["rel"], name="Не касаются", marker_color=C["border"]))
+    fig.add_trace(go.Bar(x=g["day"], y=g["rel"], name="Касаются компании", marker_color=C["yellow"]))
+    fig.update_layout(**LAYOUT, barmode="stack", title="Сколько новостей система находит каждый день",
+                      height=340, legend=dict(orientation="h", y=-0.2), yaxis=dict(gridcolor=C["border"]))
+    return fig
+
+
+def fig_breakdown(scored: pd.DataFrame):
+    from plotly.subplots import make_subplots
+    rel = scored[scored["relevant"].astype(str) == "True"].copy()
+    imp = pd.to_numeric(rel["impact"], errors="coerce").fillna(0).astype(int)
+    fig = make_subplots(rows=1, cols=3, horizontal_spacing=0.12,
+                        subplot_titles=("По категориям риска", "Риски и возможности", "Насколько близко к руднику"))
+    cats = [int((pd.to_numeric(rel[c], errors="coerce").fillna(0) > 0).sum()) for c in CATEGORIES]
+    fig.add_trace(go.Bar(x=[CAT_RU[c] for c in CATEGORIES], y=cats, marker_color=C["orange"],
+                         text=cats, textposition="outside"), row=1, col=1)
+    vc = imp.value_counts().reindex(range(-5, 6), fill_value=0)
+    fig.add_trace(go.Bar(x=list(vc.index), y=vc.values,
+                         marker_color=[C["red"] if i < 0 else C["green"] if i > 0 else C["text3"] for i in vc.index]),
+                  row=1, col=2)
+    geo = rel["geo"].replace("", "world").map(GEO_RU).value_counts()
+    geo = geo.reindex([g for g in ["Талас", "Кыргызстан", "Регион", "Мир"] if g in geo.index])
+    fig.add_trace(go.Bar(x=geo.index, y=geo.values, marker_color=C["yellow"], text=geo.values,
+                         textposition="outside"), row=1, col=3)
+    fig.update_layout(**LAYOUT, showlegend=False, height=360)
+    fig.update_yaxes(gridcolor=C["border"])
+    fig.update_xaxes(title_text="оценка влияния", row=1, col=2)
+    return fig
+
+
+def fig_sources(scored: pd.DataFrame):
+    rel = scored[scored["relevant"].astype(str) == "True"]
+    top = rel["publisher"].replace("", np.nan).dropna().value_counts().head(12).iloc[::-1]
+    fig = go.Figure(go.Bar(x=top.values, y=top.index, orientation="h", marker_color=C["yellow"],
+                           text=top.values, textposition="outside"))
+    fig.update_layout(**LAYOUT, title="Откуда приходят важные новости (топ-12 изданий)", height=420,
+                      xaxis=dict(gridcolor=C["border"]), yaxis=dict(automargin=True))
+    return fig
+
+
+def quality_md(data: dict) -> str:
+    m = data.get("metrics.json") or {}
+    if not m:
+        return ("**Точность системы.** Будет показана здесь после ручной проверки: команда размечает "
+                "120 случайных новостей (касается ли компании, какая оценка), и система сравнивает "
+                "свои ответы с человеческими (`python evaluate.py sample` → разметка → "
+                "`python evaluate.py score` → файл `metrics.json` в репозитории).")
+    rows = "\n".join(f"| {k} | {v} |" for k, v in m.items())
+    return f"**Точность системы по ручной проверке**\n\n| Показатель | Значение |\n|---|---|\n{rows}"
+
+
+HOW_HTML = f"""
+<div class="flow">
+  <div class="step"><b>1. Собираем</b><span>каждые 15 минут: новости Кыргызстана и мира из десятков лент
+  Google News и RSS сайтов, цена золота, курс доллара, погода у Джеруя</span></div>
+  <div class="arr">→</div>
+  <div class="step"><b>2. Отбираем</b><span>оставляем то, что касается компании; убираем дубли
+  и ложные совпадения вроде «золотой медали»</span></div>
+  <div class="arr">→</div>
+  <div class="step"><b>3. Оцениваем</b><span>каждой новости — оценка от −5 (риск) до +5 (возможность),
+  категория риска, затронутые подразделения и объяснение словами</span></div>
+  <div class="arr">→</div>
+  <div class="step"><b>4. Считаем индекс</b><span>свежие и близкие к руднику события весят больше,
+  старые постепенно забываются; 60% новости + 40% рыночные показатели</span></div>
+  <div class="arr">→</div>
+  <div class="step"><b>5. Показываем</b><span>этот экран, прогноз на 14 дней, индекс по подразделениям,
+  дайджест в Telegram и месячный отчёт</span></div>
+</div>
+<div class="two">
+<div><h3>Что получает бизнес</h3><ul>
+<li>Одно число вместо сотен новостей: видно, спокойно ли вокруг рудника</li>
+<li>Раннее предупреждение: закрытие перевала, отключения света, протесты, решения по лицензиям</li>
+<li>Адресность: каждая новость привязана к подразделениям, которым она важна</li>
+<li>Прозрачность: у каждой оценки есть объяснение, почему система так решила</li>
+</ul></div>
+<div><h3>Надёжность</h3><ul>
+<li>Работает сам, без участия людей, круглосуточно</li>
+<li>Если сайт или модель недоступны — система продолжает работать на правилах и последних данных</li>
+<li>Одно событие из десяти изданий считается один раз</li>
+<li>Правила проверяются автоматическими тестами при каждом изменении</li>
+</ul></div></div>
+"""
+
 # ---------- Методика ----------
- 
- 
+
+
 def method_md() -> str:
     cat = "\n".join(f"| {CAT_RU[k]} | {w:.2f} | {bi.HALF_H[k]} ч |" for k, w in bi.CAT_W.items())
     geo = ", ".join(f"{GEO_RU[k]} {v}" for k, v in bi.GEO_W.items())
     return f"""
 ### Как считается индекс
- 
+
 **1. Оценка каждой новости.** Правила (ключевые слова и фразы-сигналы) дают категорию риска 0–5,
 знак и силу влияния −5…+5 и затронутые подразделения. Знак решают правила; модель тональности Hugging Face
 проверяет: если она уверенно не согласна, сила ×0,7, а без правил решает знак только для сильных событий
 рядом с компанией. Если модели недоступны, работают только правила.
- 
+
 **2. Вес новости** = надёжность издания × вес категории × вес географии × бонус за число изданий ×
 затухание по времени `2^(−возраст / период полураспада)`.
- 
+
 | Категория | Вес | Период полураспада |
 |---|---|---|
 {cat}
- 
+
 География: {geo}. Одно событие из нескольких изданий учитывается один раз.
- 
+
 **3. Новостная часть** = Σ(вес × влияние) / (Σ веса + {bi.K}). Если за последние {bi.FLOOR_H} ч было
 событие с влиянием −5, индекс не поднимается выше {bi.FLOOR}.
- 
+
 **4. Индикаторы**: отклонение цены золота (рост — хорошо) и курса USD/KGS (рост — плохо) от среднего
 за 90 дней, плюс непогода у рудника.
- 
+
 **5. Итог** = {bi.W_NEWS} × новости + {bi.W_IND} × индикаторы, в пределах −5…+5.
- 
+
 **6. Прогноз** на 14 дней: собственная модель «возврат к среднему + сезон по месяцу», точность проверена
 на истории против наивного прогноза «как сегодня».
 
 Если GitHub или внешний источник недоступен, дашборд показывает последние сохранённые данные.
 """
- 
- 
+
+
 # ---------- Интерфейс ----------
- 
+
 CSS = f"""
 @import url('https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap');
 .gradio-container {{ font-family: {FONT} !important; max-width: 1400px !important; }}
@@ -516,9 +816,34 @@ button.primary {{ background:{C['yellow']} !important; color:{C['text']} !import
 button.primary:hover {{ background:#f0990f !important; }}
 .tab-nav button.selected, button[role="tab"][aria-selected="true"] {{
     color:{C['orange']} !important; border-color:{C['orange']} !important; }}
+.sum-top {{ display:grid; grid-template-columns: 300px 1fr; gap:24px; align-items:start; }}
+.big {{ border:2px solid; border-radius:18px; padding:24px; }}
+.big-v {{ font-size:72px; font-weight:800; line-height:1; }}
+.big-n {{ font-size:24px; font-weight:700; margin-top:8px; }}
+.big-m {{ color:{C['text2']}; font-size:14px; margin-top:4px; }}
+.big-c {{ margin-top:14px; font-size:13px; color:{C['text2']}; }}
+.chg {{ font-weight:700; }}
+.sum-txt h3, .two h3, h3 {{ font-size:18px; font-weight:700; margin:6px 0 10px; color:{C['text']}; }}
+.sum-txt p {{ font-size:16px; line-height:1.55; color:{C['text']}; }}
+.scale {{ display:flex; gap:4px; margin:12px 0 6px; }}
+.scale span {{ flex:1; color:#fff; font-size:12px; font-weight:600; text-align:center;
+              padding:6px 4px; border-radius:8px; }}
+.two {{ display:grid; grid-template-columns:1fr 1fr; gap:24px; margin:22px 0; }}
+.ev {{ border-left:4px solid; background:{C['surface']}; border-radius:10px; padding:10px 14px; margin-bottom:8px; }}
+.ev-h {{ font-size:14px; font-weight:500; }}
+.ev-s {{ font-size:12px; color:{C['text2']}; margin-top:3px; }}
+.deps {{ margin:0; padding-left:18px; color:{C['text']}; }}
+.kpi-grid {{ display:grid; grid-template-columns: repeat(4, 1fr); gap:12px; }}
+.flow {{ display:flex; align-items:stretch; gap:6px; margin:10px 0 18px; }}
+.step {{ flex:1; background:{C['surface']}; border-top:4px solid {C['yellow']}; border-radius:12px; padding:14px; }}
+.step b {{ display:block; font-size:15px; margin-bottom:6px; }}
+.step span {{ font-size:13px; color:{C['text2']}; line-height:1.4; }}
+.arr {{ align-self:center; color:{C['orange']}; font-size:22px; font-weight:700; }}
+@media (max-width: 900px) {{ .sum-top, .two {{ grid-template-columns:1fr; }}
+  .kpi-grid {{ grid-template-columns: repeat(2, 1fr); }} .flow {{ flex-direction:column; }} .arr {{ display:none; }} }}
 @media (max-width: 900px) {{ .kpi-row {{ grid-template-columns: repeat(2, 1fr); }} }}
 """
- 
+
 THEME = gr.themes.Base(
     primary_hue=gr.themes.Color(
         c50="#fff8e8", c100="#ffecc5", c200="#fedc8f", c300="#fdc95a", c400="#fcb018",
@@ -528,8 +853,8 @@ THEME = gr.themes.Base(
     font=[gr.themes.GoogleFont("Onest"), "sans-serif"],
     radius_size="lg",
 )
- 
- 
+
+
 def refresh(force=True):
     data, source = load_data(force)
     scored = data["scored.csv"]
@@ -540,6 +865,7 @@ def refresh(force=True):
     fc = data.get("forecast.json") or {}
     return (
         kpi_html(data["index_now.json"], data["indicators.csv"], scored, source),
+        summary_html(data["index_now.json"], data["index_history.csv"], d, deps),
         fig_history(data["index_history.csv"]),
         fig_contrib(d),
         fig_departments(deps),
@@ -549,14 +875,19 @@ def refresh(force=True):
         forecast_md(fc),
         fig_markets(frames),
         markets_md(df, frames),
+        stats_html(scored, data["index_now.json"]),
+        fig_daily(scored),
+        fig_breakdown(scored),
+        fig_sources(scored),
+        quality_md(data),
     )
- 
- 
+
+
 def feed(dep, cat, days, min_abs, query):
     data, _ = load_data()
     return news_feed(data["scored.csv"], dep, cat, int(days), int(min_abs), query or "")
- 
- 
+
+
 with gr.Blocks(title="Индекс влияния внешней среды — Альянс Алтын") as demo:
     gr.HTML(
         '<div class="header"><div><h1>Индекс влияния внешней среды</h1>'
@@ -567,12 +898,15 @@ with gr.Blocks(title="Индекс влияния внешней среды — 
         kpi = gr.HTML()
     with gr.Row():
         btn = gr.Button("Обновить данные", variant="primary", scale=0, min_width=220)
- 
+
     with gr.Tabs():
+        with gr.Tab("Главное"):
+            h_sum = gr.HTML()
+
         with gr.Tab("Индекс"):
             p_hist = gr.Plot(show_label=False)
             p_contrib = gr.Plot(show_label=False)
- 
+
         with gr.Tab("Лента новостей"):
             with gr.Row():
                 f_dep = gr.Dropdown(["Все", *DEPARTMENTS], value="Все", label="Подразделение")
@@ -581,11 +915,11 @@ with gr.Blocks(title="Индекс влияния внешней среды — 
                 f_min = gr.Slider(0, 5, value=1, step=1, label="Сила влияния не меньше")
             f_q = gr.Textbox(label="Поиск по заголовку", placeholder="например: перевал, золото, лицензия")
             t_feed = gr.HTML()
- 
+
         with gr.Tab("Подразделения"):
             p_dep = gr.Plot(show_label=False)
             t_dep = gr.Dataframe(wrap=True, interactive=False)
- 
+
         with gr.Tab("Индикаторы"):
             p_ind = gr.Plot(show_label=False)
 
@@ -595,26 +929,58 @@ with gr.Blocks(title="Индекс влияния внешней среды — 
             p_mk = gr.Plot(show_label=False)
             m_mk = gr.Markdown()
 
-        with gr.Tab("Оценить новость"):
-            s_in = gr.Textbox(label="Заголовок или короткий текст новости", lines=3,
-                              placeholder="например: Перевал Тоо-Ашуу закрыт из-за снегопада")
-            s_btn = gr.Button("Оценить", variant="primary", scale=0, min_width=200)
-            s_out = gr.HTML()
- 
+        with gr.Tab("Проверить новость"):
+            gr.Markdown("Вставьте заголовок любой новости — система оценит её так же, "
+                        "как оценивает поток новостей каждые 15 минут.")
+            t_in = gr.Textbox(label="Заголовок или короткий текст новости", lines=2,
+                              placeholder="Например: Перевал Тоо-Ашуу закрыт из-за снегопада")
+            b_try = gr.Button("Оценить", variant="primary", scale=0, min_width=220)
+            gr.Examples(EXAMPLES, inputs=t_in, label="Примеры — нажмите, чтобы подставить",
+                        cache_examples=False)
+            h_try = gr.HTML()
+            p_try = gr.Plot(show_label=False)
+
+        with gr.Tab("Статистика кейса"):
+            h_stats = gr.HTML()
+            p_daily = gr.Plot(show_label=False)
+            p_break = gr.Plot(show_label=False)
+            p_src = gr.Plot(show_label=False)
+            m_quality = gr.Markdown()
+
+        with gr.Tab("Как это работает"):
+            gr.HTML(HOW_HTML)
+
         with gr.Tab("Методика"):
             gr.Markdown(method_md())
- 
-    outs = [kpi, p_hist, p_contrib, p_dep, t_dep, p_ind, p_fc, m_fc, p_mk, m_mk]
+
+    outs = [kpi, h_sum, p_hist, p_contrib, p_dep, t_dep, p_ind, p_fc, m_fc, p_mk, m_mk,
+            h_stats, p_daily, p_break, p_src, m_quality]
     filters = [f_dep, f_cat, f_days, f_min, f_q]
- 
+
     demo.load(lambda: refresh(False), outputs=outs)
     demo.load(feed, inputs=filters, outputs=t_feed)
     btn.click(refresh, outputs=outs).then(feed, inputs=filters, outputs=t_feed)
     for f in filters:
         f.change(feed, inputs=filters, outputs=t_feed)
-    s_btn.click(score_one, inputs=s_in, outputs=s_out)
-    s_in.submit(score_one, inputs=s_in, outputs=s_out)
- 
- 
+    b_try.click(try_news, inputs=t_in, outputs=[h_try, p_try])
+    t_in.submit(try_news, inputs=t_in, outputs=[h_try, p_try])
+
+
+# Модели Hugging Face грузим в фоне при старте, чтобы первая проверка новости не ждала
+import threading
+threading.Thread(target=scorer_mod.load_models, daemon=True).start()
+
+# Бесплатные Gradio Spaces работают на железе ZeroGPU. Оно запускает приложение,
+# только если в коде есть хотя бы одна функция с @spaces.GPU. Видеокарта дашборду
+# не нужна, поэтому функция пустая. На своём компьютере (без пакета spaces) блок пропускается.
+try:
+    import spaces
+
+    @spaces.GPU
+    def _zerogpu_check():
+        return True
+except ImportError:
+    pass
+
 if __name__ == "__main__":
     demo.launch(theme=THEME, css=CSS)

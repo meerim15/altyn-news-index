@@ -75,8 +75,11 @@ def indicator_score(ind: pd.DataFrame, now: pd.Timestamp):
     parts = {}
     for col, sign in (("gold_usd", +1), ("usd_kgs", -1)):
         s = pd.to_numeric(ind[col], errors="coerce").dropna()
-        if len(s) >= 5 and s.std() > 0:
-            parts[col] = float(np.clip(sign * (s.iloc[-1] - s.mean()) / s.std(), -2, 2) * 2.5 / 2)
+        # нижняя граница разброса 0.5% от среднего: иначе почти постоянный курс
+        # (87.40 -> 87.45) даёт «сигма 5» и максимальный штраф из-за копеек
+        sd = max(s.std(), 0.005 * abs(s.mean())) if len(s) else 0
+        if len(s) >= 5 and sd > 0:
+            parts[col] = float(np.clip(sign * (s.iloc[-1] - s.mean()) / sd, -2, 2) * 2.5 / 2)
     if "wind_ms" in ind:
         wnd = pd.to_numeric(ind["wind_ms"], errors="coerce").dropna()
         prc = pd.to_numeric(ind["precip_mm"], errors="coerce").dropna()

@@ -1,3 +1,10 @@
+# Зависимости экрана на Hugging Face Space (sync-hf.yml копирует этот файл как requirements.txt).
+# Модели Hugging Face для вкладки «Проверить новость». Если сборка Space упадёт —
+# удалите три строки ниже: система будет работать на правилах.
+torch
+transformers
+sentence-transformers
+# Дашборд
 gradio
 plotly
 pandas

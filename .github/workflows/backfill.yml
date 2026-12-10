@@ -25,6 +25,9 @@ jobs:
           python-version: "3.11"
       - name: Установка библиотек
         run: pip install feedparser requests pandas
+      - name: История внешних индикаторов (золото, USD/KGS, погода) за 90 дней
+        run: python backfill_indicators.py --days 90
+        continue-on-error: true
       - name: Докачка новостей
         run: python backfill.py --days ${{ github.event.inputs.days }}
         timeout-minutes: 320      # оставляем время на сохранение; повторный запуск продолжит
@@ -34,7 +37,7 @@ jobs:
         run: |
           git config user.name "news-bot"
           git config user.email "news-bot@users.noreply.github.com"
-          git add news.csv
+          git add news.csv indicators.csv
           git add backfill_done.txt || true
           git diff --staged --quiet || git commit -m "История новостей за ${{ github.event.inputs.days }} дней"
           git pull --rebase
