@@ -22,7 +22,10 @@ jobs:
         with:
           python-version: "3.11"
       - name: Установка библиотек
-        run: pip install pandas requests
+        run: pip install pandas numpy requests
+      - name: Прогноз индекса на 14 дней
+        run: python forecast.py
+        continue-on-error: true
       - name: Дайджест
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -34,6 +37,7 @@ jobs:
           git config user.name "news-bot"
           git config user.email "news-bot@users.noreply.github.com"
           git add digests
-          git diff --staged --quiet || git commit -m "Дайджест: $(date -u +'%Y-%m-%d')"
+          git add forecast.json || true
+          git diff --staged --quiet || git commit -m "Дайджест и прогноз: $(date -u +'%Y-%m-%d')"
           git pull --rebase
           git push

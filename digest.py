@@ -51,6 +51,30 @@ def send(text: str) -> bool:
     return r.ok
 
 
+def send_photo(path: str, caption: str = "") -> bool:
+    token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
+    if not token or not chat or not os.path.exists(path):
+        return False
+    with open(path, "rb") as f:
+        r = requests.post(f"https://api.telegram.org/bot{token}/sendPhoto", timeout=30,
+                          data={"chat_id": chat, "caption": caption, "parse_mode": "HTML"},
+                          files={"photo": f})
+    if not r.ok:
+        print("[telegram] ошибка фото:", r.status_code, r.text[:200])
+    return r.ok
+
+
+def forecast_line() -> str:
+    p = os.path.join(HERE, "forecast.json")
+    if not os.path.exists(p):
+        return ""
+    f = json.load(open(p, encoding="utf-8"))
+    if f.get("status") != "ok" or len(f.get("forecast", [])) < 7:
+        return ""
+    w = f["forecast"][6]
+    return f"Прогноз на неделю: {w['value']:+.1f} (от {w['low']:+.1f} до {w['high']:+.1f})"
+
+
 def load_scored() -> pd.DataFrame:
     df = pd.read_csv(os.path.join(HERE, "scored.csv"), dtype=str).fillna("")
     df["impact"] = pd.to_numeric(df["impact"], errors="coerce").fillna(0).astype(int)
@@ -127,7 +151,10 @@ def daily():
     local = pd.Timestamp.now(tz=BISHKEK)
     lines = [f"<b>Альянс Алтын · дайджест {local:%d.%m.%Y}</b>",
              f"Индекс внешней среды: <b>{value:+.1f}</b>{delta}",
-             zone(value), ""]
+             zone(value)]
+    if forecast_line():
+        lines.append(forecast_line())
+    lines.append("")
     if len(neg) or len(pos):
         lines.append("<b>Главное за сутки</b>")
         for r in pd.concat([neg, pos]).itertuples():

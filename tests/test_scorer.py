@@ -77,3 +77,22 @@ def test_dedup_and_index():
 def test_false_positives(title, check):
     r = scorer.score_news(title)
     assert check(r), r["explanation"]
+
+
+def test_forecast_mean_reversion():
+    import numpy as np
+    import forecast as fc
+    rng = np.random.default_rng(0)
+    x, vals = 0.0, []
+    for _ in range(200):                      # ряд вокруг −1 с «памятью» 0,8
+        x = 0.8 * x + rng.normal(0, 0.3)
+        vals.append(-1 + x)
+    vals[-1] = 1.5                            # сегодня резкий скачок вверх
+    y = pd.Series(vals, index=pd.date_range("2026-01-01", periods=200, freq="D", tz="UTC"))
+    p = fc.fit(y)
+    assert 0.6 < p["rho"] < 0.95
+    f = fc.predict(p, 14)
+    assert f["value"].iloc[0] > f["value"].iloc[-1] > -1.6   # возвращается к среднему
+    assert (f["high"] - f["low"]).iloc[-1] > (f["high"] - f["low"]).iloc[0]  # неопределённость растёт
+    bt = fc.backtest(y)
+    assert bt["origins"] > 0 and bt["mae_model"] <= bt["mae_naive"] * 1.1

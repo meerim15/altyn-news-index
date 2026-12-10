@@ -119,3 +119,23 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+def daily_index(df: pd.DataFrame, ind, start, end, hour: int = 12, min_events: int = 0) -> pd.DataFrame:
+    """Индекс на каждый день [start, end) в hour:00 UTC — для отчётов и прогноза.
+
+    min_events: день попадает в ряд, только если в окне 30 дней было не меньше стольких событий
+    (иначе индекс «0» значит не «спокойно», а «нет данных»).
+    """
+    if ind is not None and len(ind):
+        ind = ind.copy()
+        ind["ts"] = pd.to_datetime(ind["ts"], utc=True, errors="coerce")
+    rows = []
+    for day in pd.date_range(pd.Timestamp(start).normalize(), pd.Timestamp(end), freq="D", inclusive="left"):
+        t = day + pd.Timedelta(hours=hour)
+        n, d = news_score(df[df["t"] <= t], t)
+        if len(d) < min_events:
+            continue
+        i, _ = indicator_score(ind[ind["ts"] <= t] if ind is not None and len(ind) else None, t)
+        rows.append({"day": day, "news": n, "indicators": i, "index": W_NEWS * n + W_IND * i, "events": len(d)})
+    return pd.DataFrame(rows, columns=["day", "news", "indicators", "index", "events"])

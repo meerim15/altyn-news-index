@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_RAW = os.environ.get(
     "DATA_URL", "https://raw.githubusercontent.com/meerim15/altyn-news-index/main"
 )
-FILES = ["scored.csv", "index_history.csv", "indicators.csv", "index_now.json"]
+FILES = ["scored.csv", "index_history.csv", "indicators.csv", "index_now.json", "forecast.json"]
 CACHE_TTL = 600  # секунд: чаще 10 минут на GitHub не ходим
  
 # ---------- Дизайн-система компании (цвета и шрифт с alliance-altyn.kg) ----------
@@ -221,6 +221,134 @@ def fig_indicators(ind: pd.DataFrame):
     return fig
  
  
+def fig_forecast(fc: dict):
+    """История индекса по дням и прогноз на 14 дней с 80% интервалом."""
+    fig = go.Figure()
+    if not fc or not fc.get("history"):
+        return fig.update_layout(**LAYOUT, title="Прогноз появится после первого расчёта")
+    h = pd.DataFrame(fc["history"])
+    h = h[pd.to_datetime(h["date"]) >= pd.to_datetime(h["date"]).max() - pd.Timedelta(days=60)]
+    fig.add_hline(y=0, line_color=C["text3"], line_width=1)
+    fig.add_trace(go.Scatter(x=h["date"], y=h["value"], name="Индекс по дням", mode="lines",
+                             line=dict(color=C["orange"], width=2.5)))
+    if fc.get("forecast"):
+        f = pd.DataFrame(fc["forecast"])
+        start = {"date": h["date"].iloc[-1], "value": h["value"].iloc[-1],
+                 "low": h["value"].iloc[-1], "high": h["value"].iloc[-1]}
+        f = pd.concat([pd.DataFrame([start]), f], ignore_index=True)
+        fig.add_trace(go.Scatter(x=list(f["date"]) + list(f["date"][::-1]),
+                                 y=list(f["high"]) + list(f["low"][::-1]), fill="toself",
+                                 fillcolor="rgba(252,176,24,0.25)", line=dict(width=0),
+                                 name="80% интервал", hoverinfo="skip"))
+        fig.add_trace(go.Scatter(x=f["date"], y=f["value"], name="Прогноз", mode="lines",
+                                 line=dict(color=C["orange"], width=2.5, dash="dash")))
+    fig.update_layout(**LAYOUT, title="Индекс по дням (60 дней) и прогноз на 14 дней", height=420,
+                      yaxis=dict(gridcolor=C["border"], zeroline=False),
+                      xaxis=dict(gridcolor=C["border"]), legend=dict(orientation="h", y=-0.15))
+    return fig
+
+
+def forecast_md(fc: dict) -> str:
+    if not fc:
+        return "Прогноз ещё не рассчитан."
+    if fc.get("status") != "ok":
+        return fc.get("note", "Прогноз ещё не рассчитан.")
+    bt = fc.get("backtest", {})
+    txt = (f"**{fc['summary']}**\n\nМодель: {fc['method']} — собственная, по истории "
+           f"{fc['history_days']} дн. Обычный уровень индекса {fc['mean_level']:+.2f}, "
+           f"доля отклонения, которая сохраняется на следующий день, {fc['persistence']:.2f}.")
+    if bt.get("origins"):
+        txt += (f"\n\n**Проверка на истории:** прогноз на {bt['horizon_days']} дн. ошибается в среднем на "
+                f"{bt['mae_model']:.2f} балла, наивный «как сегодня» — на {bt['mae_naive']:.2f} "
+                f"({bt['better_than_naive_pct']:+.1f}% точности).")
+    txt += ("\n\nПрогноз не знает о событиях, которых ещё не было в новостях (землетрясение, "
+            "решение правительства), поэтому показан с интервалом.")
+    return txt
+
+
+MARKETS = {"Кыргызстан и регион": {"talas", "kg", "region"}, "Мир": {"world"}}
+
+
+def market_frames(df: pd.DataFrame, days: int = 30):
+    """Новостной индекс по дням отдельно для местных и мировых новостей."""
+    now = pd.Timestamp.now(tz="UTC").normalize()
+    out = {}
+    for name, geos in MARKETS.items():
+        sub = df[df["geo"].isin(geos)] if len(df) else df
+        out[name] = (bi.daily_index(sub, None, now - pd.Timedelta(days=days), now + pd.Timedelta(days=1))
+                     if len(sub) else pd.DataFrame(columns=["day", "news", "events"]))
+    return out
+
+
+def fig_markets(frames: dict):
+    fig = go.Figure()
+    fig.add_hline(y=0, line_color=C["text3"], line_width=1)
+    for (name, d), color in zip(frames.items(), (C["blue"], C["text"])):
+        if len(d):
+            fig.add_trace(go.Scatter(x=d["day"], y=d["news"], name=name, line=dict(color=color, width=2.5)))
+    fig.update_layout(**LAYOUT, title="Новостной индекс по рынкам за 30 дней", height=380,
+                      yaxis=dict(gridcolor=C["border"], zeroline=False),
+                      xaxis=dict(gridcolor=C["border"]), legend=dict(orientation="h", y=-0.18))
+    return fig
+
+
+def markets_md(df: pd.DataFrame, frames: dict) -> str:
+    if df.empty:
+        return "Нет данных."
+    since = pd.Timestamp.now(tz="UTC") - pd.Timedelta(days=30)
+    d = df[df["t"] >= since]
+    parts = []
+    for name, geos in MARKETS.items():
+        m = d[d["geo"].isin(geos)]
+        if m.empty:
+            parts.append(f"**{name}.** Событий за 30 дней нет.")
+            continue
+        neg, pos = m[m["impact"] < 0], m[m["impact"] > 0]
+        risk_w = {CAT_RU[c]: float(m.loc[pd.to_numeric(m[c], errors="coerce").fillna(0) > 0, "impact"]
+                                   .clip(upper=0).abs().sum()) for c in CAT_RU}
+        tot = sum(risk_w.values())
+        top = ", ".join(f"{k.lower()} {v / tot:.0%}" for k, v in sorted(risk_w.items(), key=lambda kv: -kv[1])[:2]
+                        if v) if tot else "—"
+        f = frames[name]
+        trend = ""
+        if len(f) >= 2:
+            delta = f["news"].iloc[-1] - f["news"].iloc[0]
+            trend = (f" Новостной индекс сейчас {f['news'].iloc[-1]:+.2f} "
+                     f"({'хуже, чем' if delta < -0.2 else 'лучше, чем' if delta > 0.2 else 'примерно как'} "
+                     f"месяц назад).")
+        worst = "".join(f"\n- {int(r.impact):+d} · {html.escape(r.title[:110])}"
+                        for r in neg.sort_values("impact").head(3).itertuples())
+        best = "".join(f"\n- {int(r.impact):+d} · {html.escape(r.title[:110])}"
+                       for r in pos.sort_values("impact", ascending=False).head(2).itertuples())
+        parts.append(f"**{name}:** {len(m)} событий, рисков {len(neg)}, возможностей {len(pos)}, "
+                     f"средняя оценка {m['impact'].mean():+.2f}.{trend} Откуда риски: {top}.{worst}{best}")
+    kg, w = frames["Кыргызстан и регион"], frames["Мир"]
+    if len(kg) and len(w):
+        driver = "местные события" if kg["news"].mean() < w["news"].mean() else "мировые события"
+        parts.append(f"**Итог:** за 30 дней сильнее на компанию давили {driver}.")
+    return "\n\n".join(parts)
+
+
+def score_one(text: str):
+    """Оценка любой новости, вставленной вручную, — как в потоке новостей."""
+    if not text or not text.strip():
+        return "Вставьте заголовок или короткий текст новости."
+    from scorer import score_news
+    r = score_news(text.strip())
+    v = r["impact"]
+    col = C["green"] if v > 0 else C["red"] if v < 0 else C["text2"]
+    cats = " · ".join(f"{CAT_RU[c]} {r[c]}" for c in CAT_RU if r[c])
+    src = {"rule": "правила", "model": "модель Hugging Face"}.get(r.get("sign_source"), "—")
+    return (f'<div class="kpi kpi-main" style="border-color:{col}">'
+            f'<div class="kpi-t">Оценка влияния</div>'
+            f'<div class="kpi-v" style="color:{col}">{v:+d}</div>'
+            f'<div class="kpi-s" style="color:{col};font-weight:600">{html.escape(r["tone"])}'
+            f'{" · не касается компании" if not r["relevant"] else ""}</div></div>'
+            f'<div class="meta" style="font-size:14px;margin-top:12px">'
+            f'<b>Категории:</b> {cats or "—"}<br><b>Почему:</b> {html.escape(r["explanation"])}<br>'
+            f'<b>Знак решили:</b> {src}{" · модель участвовала" if r.get("model_used") else ""}</div>')
+
+
 # ---------- HTML-блоки ----------
  
  
@@ -323,8 +451,9 @@ def method_md() -> str:
 ### Как считается индекс
  
 **1. Оценка каждой новости.** Правила (ключевые слова и фразы-сигналы) дают категорию риска 0–5,
-знак и силу влияния −5…+5 и затронутые подразделения. Модели Hugging Face помогают с тональностью
-и подбором подразделений (60% правила + 40% модель). Если модели недоступны, работает только правило.
+знак и силу влияния −5…+5 и затронутые подразделения. Знак решают правила; модель тональности Hugging Face
+проверяет: если она уверенно не согласна, сила ×0,7, а без правил решает знак только для сильных событий
+рядом с компанией. Если модели недоступны, работают только правила.
  
 **2. Вес новости** = надёжность издания × вес категории × вес географии × бонус за число изданий ×
 затухание по времени `2^(−возраст / период полураспада)`.
@@ -343,6 +472,9 @@ def method_md() -> str:
  
 **5. Итог** = {bi.W_NEWS} × новости + {bi.W_IND} × индикаторы, в пределах −5…+5.
  
+**6. Прогноз** на 14 дней: собственная модель «возврат к среднему + сезон по месяцу», точность проверена
+на истории против наивного прогноза «как сегодня».
+
 Если GitHub или внешний источник недоступен, дашборд показывает последние сохранённые данные.
 """
  
@@ -404,6 +536,8 @@ def refresh(force=True):
     df = prepared_news(scored)
     _, d = contributions(df)
     deps = department_table(df)
+    frames = market_frames(df)
+    fc = data.get("forecast.json") or {}
     return (
         kpi_html(data["index_now.json"], data["indicators.csv"], scored, source),
         fig_history(data["index_history.csv"]),
@@ -411,6 +545,10 @@ def refresh(force=True):
         fig_departments(deps),
         deps,
         fig_indicators(data["indicators.csv"]),
+        fig_forecast(fc),
+        forecast_md(fc),
+        fig_markets(frames),
+        markets_md(df, frames),
     )
  
  
@@ -450,11 +588,23 @@ with gr.Blocks(title="Индекс влияния внешней среды — 
  
         with gr.Tab("Индикаторы"):
             p_ind = gr.Plot(show_label=False)
+
+        with gr.Tab("Прогноз и рынки"):
+            p_fc = gr.Plot(show_label=False)
+            m_fc = gr.Markdown()
+            p_mk = gr.Plot(show_label=False)
+            m_mk = gr.Markdown()
+
+        with gr.Tab("Оценить новость"):
+            s_in = gr.Textbox(label="Заголовок или короткий текст новости", lines=3,
+                              placeholder="например: Перевал Тоо-Ашуу закрыт из-за снегопада")
+            s_btn = gr.Button("Оценить", variant="primary", scale=0, min_width=200)
+            s_out = gr.HTML()
  
         with gr.Tab("Методика"):
             gr.Markdown(method_md())
  
-    outs = [kpi, p_hist, p_contrib, p_dep, t_dep, p_ind]
+    outs = [kpi, p_hist, p_contrib, p_dep, t_dep, p_ind, p_fc, m_fc, p_mk, m_mk]
     filters = [f_dep, f_cat, f_days, f_min, f_q]
  
     demo.load(lambda: refresh(False), outputs=outs)
@@ -462,6 +612,8 @@ with gr.Blocks(title="Индекс влияния внешней среды — 
     btn.click(refresh, outputs=outs).then(feed, inputs=filters, outputs=t_feed)
     for f in filters:
         f.change(feed, inputs=filters, outputs=t_feed)
+    s_btn.click(score_one, inputs=s_in, outputs=s_out)
+    s_in.submit(score_one, inputs=s_in, outputs=s_out)
  
  
 if __name__ == "__main__":

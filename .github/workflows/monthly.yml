@@ -26,7 +26,10 @@ jobs:
         with:
           python-version: "3.11"
       - name: Установка библиотек
-        run: pip install pandas numpy requests
+        run: pip install pandas numpy requests matplotlib
+      - name: Свежий прогноз
+        run: python forecast.py
+        continue-on-error: true
       - name: Отчёт
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

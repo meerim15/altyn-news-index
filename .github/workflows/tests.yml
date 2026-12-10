@@ -15,6 +15,6 @@ jobs:
         with:
           python-version: "3.11"
       - name: Установка библиотек
-        run: pip install pandas numpy requests feedparser pytest
+        run: pip install pandas numpy requests feedparser pytest matplotlib
       - name: Тесты (только правила, без моделей)
         run: pytest -q
