@@ -65,6 +65,9 @@ Settings → Actions → General → Workflow permissions → **Read and write p
 2. Напишите боту любое сообщение (или добавьте его в группу) и узнайте `chat_id`
    (например, через `https://api.telegram.org/bot<ТОКЕН>/getUpdates`).
 3. Settings → Secrets and variables → Actions → **Secrets**: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`.
+   Получателей можно несколько через запятую: `111111111,222222222`. Удобнее канал: создайте канал,
+   добавьте бота администратором и укажите `@имя_канала` — люди подписываются сами, секрет менять не нужно.
+   Личный получатель должен один раз нажать **Start** у бота, иначе бот не может ему написать.
 4. Необязательно: во вкладке **Variables** — `DASHBOARD_URL` со ссылкой на экран руководителя.
 
 Без секретов дайджест и отчёт просто сохраняются в репозиторий.
@@ -80,8 +83,10 @@ python app.py
 прогноз и рынки (прогноз на 14 дней, индекс Кыргызстана и мира, выводы), оценка любой новости
 по вставленному заголовку, методика.
 
-**Hugging Face Space:** создайте Space с SDK **Gradio** и загрузите `app.py`, `build_index.py`,
-`dedup.py`, `scorer.py` и `requirements-app.txt` (переименовав в `requirements.txt`).
+**Hugging Face Space** обновляется сам: при каждом изменении `app.py`, `scorer.py`,
+`build_index.py`, `dedup.py` или `requirements-app.txt` процесс «Выкладка экрана на Hugging Face»
+копирует их в Space. Один раз задайте в Settings → Secrets and variables → Actions секрет
+`HF_TOKEN` (токен Hugging Face с правом Write) и переменную `HF_SPACE` (например, `meerim15/altyn-index`).
 Данные экран берёт из этого репозитория на GitHub (адрес меняется переменной `DATA_URL`).
 
 ## Результат для каждой новости (`scored.csv`)

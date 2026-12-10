@@ -6,6 +6,7 @@
 
 Telegram включается, когда заданы переменные окружения TELEGRAM_BOT_TOKEN и
 TELEGRAM_CHAT_ID (на GitHub: Settings -> Secrets and variables -> Actions).
+Получателей можно несколько через запятую: 111111111,222222222,-1001234567890,@altyn_digest.
 Без них сводка просто сохраняется в архив и печатается.
 DASHBOARD_URL (необязательно) — ссылка на экран руководителя в конце сообщения.
 """
@@ -38,30 +39,46 @@ def zone(v: float) -> str:
     return "🔴 риск, нужна реакция руководства"
 
 
+def recipients():
+    """TELEGRAM_CHAT_ID может содержать несколько получателей через запятую:
+    личные id, id группы (с минусом) или @имя_канала."""
+    token = os.environ.get("TELEGRAM_BOT_TOKEN")
+    chats = [c.strip() for c in os.environ.get("TELEGRAM_CHAT_ID", "").split(",") if c.strip()]
+    return token, chats
+
+
 def send(text: str) -> bool:
-    token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
-    if not token or not chat:
+    token, chats = recipients()
+    if not token or not chats:
         print("[telegram] не настроен, сообщение не отправлено")
         return False
-    r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", timeout=20,
-                      json={"chat_id": chat, "text": text, "parse_mode": "HTML",
-                            "disable_web_page_preview": True})
-    if not r.ok:
-        print("[telegram] ошибка:", r.status_code, r.text[:200])
-    return r.ok
+    ok_any = False
+    for chat in chats:
+        r = requests.post(f"https://api.telegram.org/bot{token}/sendMessage", timeout=20,
+                          json={"chat_id": chat, "text": text, "parse_mode": "HTML",
+                                "disable_web_page_preview": True})
+        if r.ok:
+            ok_any = True
+        else:   # один получатель не нажал Start — остальным всё равно отправляем
+            print(f"[telegram] ошибка для {chat[:4]}…:", r.status_code, r.text[:200])
+    return ok_any
 
 
 def send_photo(path: str, caption: str = "") -> bool:
-    token, chat = os.environ.get("TELEGRAM_BOT_TOKEN"), os.environ.get("TELEGRAM_CHAT_ID")
-    if not token or not chat or not os.path.exists(path):
+    token, chats = recipients()
+    if not token or not chats or not os.path.exists(path):
         return False
-    with open(path, "rb") as f:
-        r = requests.post(f"https://api.telegram.org/bot{token}/sendPhoto", timeout=30,
-                          data={"chat_id": chat, "caption": caption, "parse_mode": "HTML"},
-                          files={"photo": f})
-    if not r.ok:
-        print("[telegram] ошибка фото:", r.status_code, r.text[:200])
-    return r.ok
+    ok_any = False
+    for chat in chats:
+        with open(path, "rb") as f:
+            r = requests.post(f"https://api.telegram.org/bot{token}/sendPhoto", timeout=30,
+                              data={"chat_id": chat, "caption": caption, "parse_mode": "HTML"},
+                              files={"photo": f})
+        if r.ok:
+            ok_any = True
+        else:
+            print(f"[telegram] ошибка фото для {chat[:4]}…:", r.status_code, r.text[:200])
+    return ok_any
 
 
 def forecast_line() -> str:

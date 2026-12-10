@@ -1,0 +1,55 @@
+name: Выкладка экрана на Hugging Face
+
+# Каждый раз, когда на GitHub меняется код экрана, он сам копируется в Space на Hugging Face.
+# Нужно один раз задать в Settings -> Secrets and variables -> Actions:
+#   секрет    HF_TOKEN  — токен Hugging Face с правом Write (huggingface.co/settings/tokens)
+#   переменная HF_SPACE — адрес Space, например  meerim15/altyn-index
+# Данные (новости, индекс, прогноз) Space берёт с GitHub сам, их копировать не нужно.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - app.py
+      - scorer.py
+      - build_index.py
+      - dedup.py
+      - requirements-app.txt
+      - .github/workflows/sync-hf.yml
+  workflow_dispatch:
+
+concurrency:
+  group: sync-hf
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Копирование в Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          if [ -z "$HF_TOKEN" ] || [ -z "$HF_SPACE" ]; then
+            echo "HF_TOKEN или HF_SPACE не заданы — выкладку пропускаем (см. комментарий в начале файла)"
+            exit 0
+          fi
+          pip install -q huggingface_hub
+          mkdir space
+          cp app.py scorer.py build_index.py dedup.py space/
+          cp requirements-app.txt space/requirements.txt
+          python - <<'EOF'
+          import os
+          from huggingface_hub import HfApi
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          # README.md в Space не трогаем: в нём настройки Space (sdk: gradio, app_file: app.py)
+          api.upload_folder(repo_id=os.environ["HF_SPACE"], repo_type="space", folder_path="space",
+                            commit_message="Обновление экрана с GitHub " + os.environ.get("GITHUB_SHA", "")[:7])
+          print("Готово: https://huggingface.co/spaces/" + os.environ["HF_SPACE"])
+          EOF
