@@ -50,6 +50,11 @@ def main():
     done = set()
     if os.path.exists(SCORED_FILE) and not redo:
         old = pd.read_csv(SCORED_FILE, dtype=str).fillna("")
+        # строки, оценённые старой версией (нет geo/trust), переоцениваем один раз
+        stale = old["geo"] == "" if "geo" in old else pd.Series(True, index=old.index)
+        if stale.any():
+            print(f"Переоцениваю старой версией оценённые строки: {int(stale.sum())}")
+        old = old[~stale]
         done = set(old["id"])
 
     todo = news[~news["id"].isin(done)]

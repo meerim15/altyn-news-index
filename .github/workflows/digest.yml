@@ -1,0 +1,39 @@
+name: Утренний дайджест
+
+on:
+  schedule:
+    - cron: "0 2 * * *"         # 02:00 UTC = 08:00 по Бишкеку
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect-news           # не пересекается со сбором: оба пишут в репозиторий
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Установка библиотек
+        run: pip install pandas requests
+      - name: Дайджест
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          DASHBOARD_URL: ${{ vars.DASHBOARD_URL }}
+        run: python digest.py daily
+      - name: Сохранить в архив
+        run: |
+          git config user.name "news-bot"
+          git config user.email "news-bot@users.noreply.github.com"
+          git add digests
+          git diff --staged --quiet || git commit -m "Дайджест: $(date -u +'%Y-%m-%d')"
+          git pull --rebase
+          git push
