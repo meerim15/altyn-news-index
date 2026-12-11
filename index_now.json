@@ -1,83 +1,83 @@
 {
-  "ts": "2026-12-11T02:00:00+00:00",
-  "index": -0.77,
-  "news": -0.5,
-  "indicators": -1.17,
+  "ts": "2026-12-11T03:00:00+00:00",
+  "index": -0.75,
+  "news": -0.48,
+  "indicators": -1.16,
   "indicator_parts": {
-    "gold_usd": -2.5,
+    "gold_usd": -2.4755980317925816,
     "usd_kgs": -4.062565670440825e-14,
     "weather": -0.0
   },
   "top_events": [
     {
+      "title": "Золотые запасы Кыргызстана за пять лет выросли с 14 до 62 тонн — Нацбанк",
+      "impact": 2,
+      "contribution": 1.538,
+      "geo": "kg",
+      "age_h": 0
+    },
+    {
       "title": "После решения Федеральной резервной системы по процентным ставкам мировые цены на золото достигли трехнедельного максимума. - Vietnam.vn",
       "impact": 5,
-      "contribution": 0.995,
+      "contribution": 0.985,
       "geo": "world",
-      "age_h": 25
-    },
-    {
-      "title": "На перевале Тоо-Ашуу идет снег, дорожники обрабатывают трассу от гололеда - Кабар",
-      "impact": -2,
-      "contribution": -0.89,
-      "geo": "talas",
-      "age_h": 20
-    },
-    {
-      "title": "Движение через Тоо-Ашуу не ограничено, несмотря на снегопад — Минтранс - Economist.kg",
-      "impact": -2,
-      "contribution": -0.888,
-      "geo": "talas",
-      "age_h": 18
+      "age_h": 26
     },
     {
       "title": "Kyrgyzstan discusses ways to mitigate sanctions risks with UK parliamentarians - Economist.kg",
       "impact": -3,
-      "contribution": -0.867,
+      "contribution": -0.866,
       "geo": "kg",
-      "age_h": 38
+      "age_h": 39
+    },
+    {
+      "title": "На перевале Тоо-Ашуу идет снег, дорожники обрабатывают трассу от гололеда - Кабар",
+      "impact": -2,
+      "contribution": -0.865,
+      "geo": "talas",
+      "age_h": 21
+    },
+    {
+      "title": "Движение через Тоо-Ашуу не ограничено, несмотря на снегопад — Минтранс - Economist.kg",
+      "impact": -2,
+      "contribution": -0.862,
+      "geo": "talas",
+      "age_h": 19
     },
     {
       "title": "Цены на золото сегодня, 10 декабря 2026 года: Мировые цены на золото резко выросли после решения ФРС. - Vietnam.vn",
       "impact": 4,
-      "contribution": 0.853,
+      "contribution": 0.845,
       "geo": "world",
-      "age_h": 27
+      "age_h": 28
     },
     {
       "title": "US Fed Rate Hike Impact on Gold: Prices Fall Nearly 2% as Federal Reserve Signals Two More Rate Hikes in 2027 - Kotak Neo",
       "impact": -4,
-      "contribution": -0.815,
+      "contribution": -0.807,
       "geo": "world",
-      "age_h": 22
+      "age_h": 23
     },
     {
       "title": "Мировые цены на золото резко упали, увеличив разрыв с ценами на золото в Сан-Хосе. - Vietnam.vn",
       "impact": -3,
-      "contribution": -0.749,
-      "geo": "world",
-      "age_h": 1
-    },
-    {
-      "title": "Мировые цены на золото пережили самое резкое падение за две недели, разница между мировыми ценами на золото и ценами SJC на золото достигла почти 20 миллионов донгов. - Vietnam.vn",
-      "impact": -3,
-      "contribution": -0.745,
-      "geo": "world",
-      "age_h": 1
-    },
-    {
-      "title": "Цена на золото сегодня, 11 декабря: резко упала выше 108 долларов за унцию, опустившись ниже отметки в 3800 долларов. - Vietnam.vn",
-      "impact": -3,
-      "contribution": -0.739,
+      "contribution": -0.742,
       "geo": "world",
       "age_h": 2
     },
     {
-      "title": "Dollar jumps 1.00% as gold slides 2.58% and euro falls to $1.0765 - CEO Economy",
+      "title": "Мировые цены на золото пережили самое резкое падение за две недели, разница между мировыми ценами на золото и ценами SJC на золото достигла почти 20 миллионов донгов. - Vietnam.vn",
       "impact": -3,
-      "contribution": -0.73,
+      "contribution": -0.738,
       "geo": "world",
-      "age_h": 4
+      "age_h": 2
+    },
+    {
+      "title": "Цена на золото сегодня, 11 декабря: резко упала выше 108 долларов за унцию, опустившись ниже отметки в 3800 долларов. - Vietnam.vn",
+      "impact": -3,
+      "contribution": -0.732,
+      "geo": "world",
+      "age_h": 3
     }
   ]
 }
