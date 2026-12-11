@@ -1,10 +1,10 @@
 {
-  "ts": "2026-12-10T23:00:00+00:00",
-  "index": -0.71,
-  "news": -0.47,
-  "indicators": -1.07,
+  "ts": "2026-12-11T00:00:00+00:00",
+  "index": -0.76,
+  "news": -0.49,
+  "indicators": -1.17,
   "indicator_parts": {
-    "gold_usd": -2.2932140456796315,
+    "gold_usd": -2.5,
     "usd_kgs": -0.0,
     "weather": -0.0
   },
@@ -12,70 +12,70 @@
     {
       "title": "После решения Федеральной резервной системы по процентным ставкам мировые цены на золото достигли трехнедельного максимума. - Vietnam.vn",
       "impact": 5,
-      "contribution": 1.024,
+      "contribution": 1.014,
       "geo": "world",
-      "age_h": 22
+      "age_h": 23
     },
     {
       "title": "На перевале Тоо-Ашуу идет снег, дорожники обрабатывают трассу от гололеда - Кабар",
       "impact": -2,
-      "contribution": -0.971,
+      "contribution": -0.943,
       "geo": "talas",
-      "age_h": 17
+      "age_h": 18
     },
     {
       "title": "Движение через Тоо-Ашуу не ограничено, несмотря на снегопад — Минтранс - Economist.kg",
       "impact": -2,
-      "contribution": -0.968,
+      "contribution": -0.941,
       "geo": "talas",
-      "age_h": 15
-    },
-    {
-      "title": "Цены на золото сегодня, 10 декабря 2026 года: Мировые цены на золото резко выросли после решения ФРС. - Vietnam.vn",
-      "impact": 4,
-      "contribution": 0.878,
-      "geo": "world",
-      "age_h": 24
+      "age_h": 16
     },
     {
       "title": "Kyrgyzstan discusses ways to mitigate sanctions risks with UK parliamentarians - Economist.kg",
       "impact": -3,
-      "contribution": -0.873,
+      "contribution": -0.871,
       "geo": "kg",
-      "age_h": 35
+      "age_h": 36
+    },
+    {
+      "title": "Цены на золото сегодня, 10 декабря 2026 года: Мировые цены на золото резко выросли после решения ФРС. - Vietnam.vn",
+      "impact": 4,
+      "contribution": 0.869,
+      "geo": "world",
+      "age_h": 25
     },
     {
       "title": "US Fed Rate Hike Impact on Gold: Prices Fall Nearly 2% as Federal Reserve Signals Two More Rate Hikes in 2027 - Kotak Neo",
       "impact": -4,
-      "contribution": -0.839,
+      "contribution": -0.831,
       "geo": "world",
-      "age_h": 19
+      "age_h": 20
+    },
+    {
+      "title": "Цена на золото сегодня, 11 декабря: резко упала выше 108 долларов за унцию, опустившись ниже отметки в 3800 долларов. - Vietnam.vn",
+      "impact": -3,
+      "contribution": -0.754,
+      "geo": "world",
+      "age_h": 0
     },
     {
       "title": "Dollar jumps 1.00% as gold slides 2.58% and euro falls to $1.0765 - CEO Economy",
       "impact": -3,
-      "contribution": -0.751,
+      "contribution": -0.744,
       "geo": "world",
-      "age_h": 1
+      "age_h": 2
     },
     {
       "title": "Harmony Gold Mining Shares Fall 7% as Precious-Metal Miners Weaken - www.tokenpost.com",
       "impact": -3,
-      "contribution": -0.716,
+      "contribution": -0.71,
       "geo": "world",
-      "age_h": 6
+      "age_h": 7
     },
     {
       "title": "Gold prices fall 1.7% as Fed rate hike: Gold futures and ETF outlook - Beinsure",
       "impact": -3,
-      "contribution": -0.691,
-      "geo": "world",
-      "age_h": 9
-    },
-    {
-      "title": "Золото подешевело до $3770 после повышения ставки ФРС США - Журнал «Золото и технологии",
-      "impact": -3,
-      "contribution": -0.684,
+      "contribution": -0.685,
       "geo": "world",
       "age_h": 10
     }
